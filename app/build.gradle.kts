@@ -4,11 +4,11 @@ plugins {
 }
 android {
     namespace = "com.sahl.home"
-    compileSdk = 34
+    compileSdk = 35
     defaultConfig {
         applicationId = "com.sahl.home"
         minSdk = 26
-        targetSdk = 34
+        targetSdk = 35
         val run = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
         versionCode = run
         versionName = "1.$run"
@@ -25,7 +25,7 @@ android {
     buildTypes {
         getByName("release") {
             isMinifyEnabled = false
-            signingConfig = if (ks != null) signingConfigs.getByName("sahl") else signingConfigs.getByName("debug")
+            signingConfig = if (ks != null) signingConfigs.getByName("sahl") else null
         }
     }
     buildFeatures { buildConfig = true }

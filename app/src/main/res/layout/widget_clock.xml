@@ -1,58 +1,89 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_clock_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:gravity="center"
-    android:paddingStart="16dp"
-    android:paddingEnd="16dp"
-    android:paddingTop="10dp"
-    android:paddingBottom="10dp"
-    android:background="@drawable/widget_bg">
+    android:layout_height="match_parent">
 
-    <TextClock
-        android:id="@+id/w_clock_time"
-        android:fontFamily="@font/thmanyah"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:format24Hour="HH:mm"
-        android:format12Hour="hh:mm"
-        android:textColor="#FFFFFF"
-        android:textSize="44sp"
-        android:textStyle="bold" />
+    <ImageView
+        android:id="@+id/w_bg_img"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_bg" />
 
-    <TextView
-        android:id="@+id/w_clock_hijri"
-        android:fontFamily="@font/thmanyah"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:paddingTop="2dp"
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
         android:gravity="center"
-        android:textColor="#F5C84C"
-        android:textSize="13sp"
-        android:textStyle="bold"
-        android:maxLines="1" />
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp">
 
-    <TextView
-        android:id="@+id/w_clock_greg"
-        android:fontFamily="@font/thmanyah"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:paddingTop="1dp"
-        android:gravity="center"
-        android:textColor="#CCFFFFFF"
-        android:textSize="11.5sp"
-        android:maxLines="1" />
+        <TextClock
+            android:id="@+id/w_clock_time"
+            android:fontFamily="@font/thmanyah"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:format24Hour="HH:mm"
+            android:format12Hour="hh:mm"
+            android:textColor="#FFFFFF"
+            android:textSize="44sp"
+            android:textStyle="bold" />
 
-    <TextView
-        android:id="@+id/w_clock_prayer"
-        android:fontFamily="@font/thmanyah"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:paddingTop="4dp"
-        android:gravity="center"
-        android:textColor="#F5C84C"
-        android:textSize="12.5sp"
-        android:textStyle="bold"
-        android:maxLines="1" />
-</LinearLayout>
+        <TextView
+            android:id="@+id/w_clock_hijri"
+            android:fontFamily="@font/thmanyah"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingTop="2dp"
+            android:gravity="center"
+            android:textColor="#F5C84C"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:maxLines="1" />
+
+        <TextView
+            android:id="@+id/w_clock_greg"
+            android:fontFamily="@font/thmanyah"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingTop="1dp"
+            android:gravity="center"
+            android:textColor="#CCFFFFFF"
+            android:textSize="11.5sp"
+            android:maxLines="1" />
+
+        <LinearLayout
+            android:id="@+id/w_clock_prayer_row"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:paddingTop="4dp">
+
+            <TextView
+                android:id="@+id/w_clock_prayer"
+                android:fontFamily="@font/thmanyah"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textColor="#F5C84C"
+                android:textSize="12.5sp"
+                android:textStyle="bold"
+                android:maxLines="1" />
+
+            <Chronometer
+                android:id="@+id/w_clock_chrono"
+                android:fontFamily="@font/thmanyah"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:countDown="true"
+                android:textColor="#F5C84C"
+                android:textSize="12.5sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>
