@@ -3,15 +3,18 @@ package com.sahl.home
 import android.app.Notification
 import android.content.ComponentName
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Live Notification Badges for Sahl 1×1 App Widgets (WhatsApp, etc.):
- * Counts only real, clearable, non-summary, non-ongoing notifications per package
- * and refreshes Sahl Home Screen Widgets immediately when notifications are posted or cleared.
+ * Live Notification Badges for Sahl 1×1 App Widgets & SahlPopupActivity:
+ * Counts only real, clearable, non-summary, non-ongoing notifications per package,
+ * debounces rapid notification bursts, and refreshes only ThemedIconWidget instances
+ * whose bound package actually changed count.
  */
 class BadgeListenerService : NotificationListenerService() {
     companion object {
@@ -30,7 +33,7 @@ class BadgeListenerService : NotificationListenerService() {
         fun syncIfConnected(c: Context) {
             val inst = instance
             if (inst != null) {
-                inst.refreshCounts()
+                inst.scheduleRefresh(immediate = true)
             } else if (isEnabled(c)) {
                 try {
                     requestRebind(ComponentName(c, BadgeListenerService::class.java))
@@ -39,29 +42,50 @@ class BadgeListenerService : NotificationListenerService() {
         }
     }
 
+    private val handler = Handler(Looper.getMainLooper())
+    private val refreshRunnable = Runnable { refreshCounts() }
+
+    private fun scheduleRefresh(immediate: Boolean = false) {
+        handler.removeCallbacks(refreshRunnable)
+        if (immediate) {
+            handler.post(refreshRunnable)
+        } else {
+            handler.postDelayed(refreshRunnable, 400L)
+        }
+    }
+
     override fun onListenerConnected() {
         super.onListenerConnected()
         instance = this
-        refreshCounts()
+        scheduleRefresh(immediate = true)
     }
 
     override fun onListenerDisconnected() {
+        handler.removeCallbacks(refreshRunnable)
         instance = null
+        val oldPkgs = counts.keys.toSet()
         counts.clear()
-        try { SahlWidgets.updateAll(applicationContext) } catch (_: Exception) {}
+        if (oldPkgs.isNotEmpty()) {
+            try { SahlWidgets.updateThemedIconsForPackages(applicationContext, oldPkgs) } catch (_: Exception) {}
+        }
         super.onListenerDisconnected()
     }
 
+    override fun onDestroy() {
+        handler.removeCallbacks(refreshRunnable)
+        super.onDestroy()
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
-        refreshCounts()
+        scheduleRefresh()
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?) {
-        refreshCounts()
+        scheduleRefresh()
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?, rankingMap: RankingMap?, reason: Int) {
-        refreshCounts()
+        scheduleRefresh()
     }
 
     private fun isRealUnreadNotification(sbn: StatusBarNotification, rankingMap: RankingMap?): Boolean {
@@ -91,19 +115,33 @@ class BadgeListenerService : NotificationListenerService() {
         try {
             val active = activeNotifications ?: emptyArray()
             val rankingMap = try { currentRanking } catch (_: Exception) { null }
-            val map = HashMap<String, Int>()
+            val newMap = HashMap<String, Int>()
             for (sbn in active) {
                 if (!isRealUnreadNotification(sbn, rankingMap)) continue
                 val n = sbn.notification ?: continue
                 val num = if (n.number > 1) n.number else 1
-                map[sbn.packageName] = (map[sbn.packageName] ?: 0) + num
+                newMap[sbn.packageName] = (newMap[sbn.packageName] ?: 0) + num
             }
-            counts.clear()
-            counts.putAll(map)
-            SahlWidgets.updateAll(applicationContext)
+
+            val changed = HashSet<String>()
+            val allKeys = HashSet<String>(counts.keys).apply { addAll(newMap.keys) }
+            for (k in allKeys) {
+                val oldVal = counts[k] ?: 0
+                val newVal = newMap[k] ?: 0
+                if (oldVal != newVal) changed.add(k)
+            }
+
+            if (changed.isNotEmpty()) {
+                counts.clear()
+                counts.putAll(newMap)
+                SahlWidgets.updateThemedIconsForPackages(applicationContext, changed)
+            }
         } catch (_: Exception) {
+            val oldPkgs = counts.keys.toSet()
             counts.clear()
-            try { SahlWidgets.updateAll(applicationContext) } catch (_: Exception) {}
+            if (oldPkgs.isNotEmpty()) {
+                try { SahlWidgets.updateThemedIconsForPackages(applicationContext, oldPkgs) } catch (_: Exception) {}
+            }
         }
     }
 }

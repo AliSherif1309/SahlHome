@@ -1,5 +1,6 @@
 package com.sahl.home
 
+import android.app.AlertDialog
 import android.app.WallpaperManager
 import android.content.ComponentName
 import android.content.Intent
@@ -9,43 +10,98 @@ import android.os.Bundle
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
+import android.widget.CheckBox
+import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.GridLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 
 /**
- * Sahl Theme, Widgets & 4K Wallpaper Studio v1.8:
- *  1. Sahl 4K Procedural Wallpaper Engine + Live Prayer Sky Wallpaper
- *  2. Sahl Islamic Home Screen Widgets (with live toggle chips for every widget element!):
- *     - Sahl Islamic Clock (4x2): Live Digital Clock + optional Hijri, Gregorian, Next Prayer
- *     - Sahl Islamic Sanctuary (4x2): Daily Quranic Ayah + optional Hijri, Surah name, Translation, Adhkar
- *     - Sahl Union Hub (4x2): Next Prayer countdown + optional Live Clock, Hijri, Quick Action Buttons
- *     - Sahl Apps Dock Bar (4x1): Compact emerald & gold dock bar
- *  3. Sahl Floating Folders (No Corner Badge — with optional folder name label)
- *  4. Sahl Emerald & Gold Icon Styler (Outer-edge gold border matching dock icons, 3 border styles, and toggle to include or hide the app name!)
+ * Sahl Theme, Widgets & 4K Wallpaper Studio v2:
+ *  0. One-Tap Sahl Theme Presets
+ *  1. Sahl 4K Procedural Wallpaper Engine + Studio Customizer + Live Prayer Sky Wallpaper
+ *  2. Sahl Islamic Home Screen Widgets + Style/Glass Opacity + 5-Prayer Timetable + Tasbih + 60+ Sanctuary Browser
+ *  3. Sahl Floating Folders + Custom Folder Builder (Emblems, Reorder, App Picker)
+ *  4. Sahl Emerald & Gold Icon Styler Pro (Shapes, Styles, Batch Refresh)
+ *  5. Sahl System Sound Pack & Ringtone Manager
+ *  6. Sahl HeliBoard Keyboard Theme & Shortcuts
+ *  7. Full Theme & Folders JSON Backup/Restore
  */
 class MainActivity : SahlActivity() {
     data class AppItem(val label: String, val normKey: String, val pkg: String, val activity: String, val icon: Drawable)
+
+    private data class ThemePreset(
+        val id: String,
+        val titleAr: String,
+        val titleEn: String,
+        val subAr: String,
+        val subEn: String,
+        val homeStyle: String,
+        val lockStyle: String,
+        val palette: String,
+        val widgetTheme: String,
+        val glassAlpha: Int,
+        val iconStyle: Int,
+        val swatchColor: Int
+    )
+
+    companion object {
+        private const val REQ_EXPORT_BACKUP = 9101
+        private const val REQ_IMPORT_BACKUP = 9102
+    }
 
     private var selectedStyle = WallpaperEngine.STYLE_GIRIH
     private lateinit var previewView: WallpaperPreviewView
     private val styleCards = HashMap<String, LinearLayout>()
     private lateinit var stylerGrid: GridLayout
+    private lateinit var showAllAppsBtn: TextView
+    private var showAllAppsExpanded = false
+    private lateinit var foldersCard: LinearLayout
     private lateinit var updateBar: TextView
     private var currentSearchQuery = ""
     private val installedApps = ArrayList<AppItem>()
     private val iconStyleButtons = HashMap<Int, TextView>()
+    private val iconShapeButtons = HashMap<Int, TextView>()
     private val soundPlayButtons = HashMap<String, TextView>()
     private val soundChips = ArrayList<Triple<String, Int, TextView>>()
     private var restoreBox: LinearLayout? = null
     private val restoreChips = ArrayList<Pair<Int, TextView>>()
     private var pendingSoundAction: (() -> Unit)? = null
+
+    private val presets = listOf(
+        ThemePreset(
+            "emerald_night", "ليلة الزمرد", "Emerald Night", "زمردي عميق · ودجات داكنة", "Deep emerald · Dark glass",
+            WallpaperEngine.STYLE_GIRIH, WallpaperEngine.STYLE_MIHRAB_LOCK, WallpaperEngine.PALETTE_EMERALD,
+            "dark", 92, SahlThemeShortcuts.ICON_STYLE_FILL, 0xFF0B5D4B.toInt()
+        ),
+        ThemePreset(
+            "doha_dusk", "غسق الدوحة", "Doha Dusk", "كثبان وهلال · أيقونات ذهبية", "Dunes & crescent · Gold tint",
+            WallpaperEngine.STYLE_DUSK, WallpaperEngine.STYLE_NOOR_LOCK, WallpaperEngine.PALETTE_EMERALD,
+            "dark", 88, SahlThemeShortcuts.ICON_STYLE_GOLD_TINT, 0xFF15493D.toInt()
+        ),
+        ThemePreset(
+            "daylight_cream", "محراب النهار", "Daylight Cream", "عاجي دافئ · ودجات فاتحة", "Warm parchment · Light glass",
+            WallpaperEngine.STYLE_CREAM, WallpaperEngine.STYLE_CREAM, WallpaperEngine.PALETTE_EMERALD,
+            "light", 94, SahlThemeShortcuts.ICON_STYLE_SEAL, 0xFFE4EEE9.toInt()
+        ),
+        ThemePreset(
+            "ramadan_noor", "نور رمضان", "Ramadan Noor", "قمر الهجرة · ختم زمردي", "Lunar sky · Emerald seal",
+            WallpaperEngine.STYLE_NOOR_LOCK, WallpaperEngine.STYLE_NOOR_LOCK, WallpaperEngine.PALETTE_SAPPHIRE,
+            "dark", 85, SahlThemeShortcuts.ICON_STYLE_GOLD_TINT, 0xFF0B1F42.toInt()
+        ),
+        ThemePreset(
+            "amoled_minimal", "AMOLED بسيط", "AMOLED Minimal", "أسود نقي · ذهب صافي", "Pure black · Crisp gold",
+            WallpaperEngine.STYLE_GIRIH, WallpaperEngine.STYLE_MIHRAB_LOCK, WallpaperEngine.PALETTE_AMOLED,
+            "dark", 78, SahlThemeShortcuts.ICON_STYLE_GOLD_TINT, 0xFF000000.toInt()
+        )
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -80,6 +136,12 @@ class MainActivity : SahlActivity() {
             gravity = Gravity.CENTER
         }
         col.addView(updateBar, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(12) })
+
+        val ar = resources.configuration.locales[0].language == "ar"
+
+        // ────────────────── SECTION 0: ONE-TAP SAHL THEME PRESETS ──────────────────
+        col.addView(sectionHeader(getString(R.string.sec_presets), getString(R.string.sec_presets_sub)))
+        col.addView(buildPresetsStrip(ar), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(18) })
 
         // ────────────────── SECTION 1: 4K WALLPAPER STUDIO & LIVE PRAYER SKY ──────────────────
         col.addView(sectionHeader(getString(R.string.wallpapers_title), getString(R.string.wallpapers_sub)))
@@ -117,6 +179,9 @@ class MainActivity : SahlActivity() {
             refreshLockChip()
         }
         col.addView(lockPreviewChip, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(10) })
+
+        // Studio Customizer Card
+        col.addView(buildWallpaperCustomizerCard(ar), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(10) })
 
         val wpGrid = GridLayout(this).apply { columnCount = 2 }
         val wpCellW = (resources.displayMetrics.widthPixels - px(44)) / 2
@@ -197,10 +262,9 @@ class MainActivity : SahlActivity() {
         wpActionsCard.addView(text(getString(R.string.wa_bubble_tip), 11.5f, col(R.color.sub)))
         col.addView(wpActionsCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(18) })
 
-        // ────────────────── SECTION 2: SAHL ISLAMIC HOME SCREEN WIDGETS (WITH ELEMENT TOGGLES!) ──────────────────
+        // ────────────────── SECTION 2: SAHL ISLAMIC HOME SCREEN WIDGETS ──────────────────
         col.addView(sectionHeader(getString(R.string.sec_widgets), getString(R.string.sec_widgets_sub)))
-
-        val ar = resources.configuration.locales[0].language == "ar"
+        col.addView(buildWidgetStyleCard(), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(10) })
 
         // Widget 0: Sahl Analog Clock (2x2)
         col.addView(
@@ -231,7 +295,29 @@ class MainActivity : SahlActivity() {
             LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(10) }
         )
 
-        // Widget 2: Sahl Islamic Sanctuary (4x2)
+        // Widget 6 (New): 5-Prayer Timetable (4x2)
+        col.addView(
+            buildWidgetGalleryCard(
+                "🗓️  " + getString(R.string.w_timetable_title),
+                getString(R.string.w_timetable_desc),
+                PrayerTimetableWidget::class.java,
+                emptyList()
+            ),
+            LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(10) }
+        )
+
+        // Widget 7 (New): Home Screen Tasbih (2x1)
+        col.addView(
+            buildWidgetGalleryCard(
+                "📿  " + getString(R.string.w_tasbih_title),
+                getString(R.string.w_tasbih_desc),
+                TasbihWidget::class.java,
+                emptyList()
+            ),
+            LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(10) }
+        )
+
+        // Widget 2: Sahl Islamic Sanctuary (4x2) + Browse 60+ Library
         col.addView(
             buildWidgetGalleryCard(
                 "۞  " + getString(R.string.w_sanctuary_title),
@@ -242,7 +328,8 @@ class MainActivity : SahlActivity() {
                     Triple("w_sanc_ref", getString(R.string.opt_ref), true),
                     Triple("w_sanc_trans", getString(R.string.opt_trans), !ar),
                     Triple("w_sanc_dhikr", getString(R.string.opt_dhikr), true)
-                )
+                ),
+                extraAction = getString(R.string.browse_sanctuary) to { showSanctuaryBrowserDialog(ar) }
             ),
             LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(10) }
         )
@@ -289,22 +376,10 @@ class MainActivity : SahlActivity() {
             LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(18) }
         )
 
-        // ────────────────── SECTION 3: SAHL FLOATING FOLDERS FOR YOUR HOME SCREEN ──────────────────
+        // ────────────────── SECTION 3: SAHL FLOATING FOLDERS & CUSTOM BUILDER ──────────────────
         col.addView(sectionHeader(getString(R.string.sec_folders), getString(R.string.sec_folders_sub)))
-        val foldersCard = card()
-
-        foldersCard.addView(
-            buildFolderPinRow(
-                "all_sahl",
-                if (ar) "۞   تطبيقات سهل" else "۞  Sahl Apps"
-            )
-        )
-
-        for (f in IslamicHomeData.folders(this)) {
-            foldersCard.addView(View(this).apply { setBackgroundColor(col(R.color.line)) },
-                LinearLayout.LayoutParams(-1, 1).apply { topMargin = px(8); bottomMargin = px(8) })
-            foldersCard.addView(buildFolderPinRow(f.id, "۞  " + (if (ar) f.nameAr else f.nameEn)))
-        }
+        foldersCard = card()
+        rebuildFoldersCard()
         col.addView(foldersCard, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(18) })
 
         // ────────────────── SECTION 5: SAHL SYSTEM SOUND PACK & RINGTONE MANAGER ──────────────────
@@ -315,11 +390,10 @@ class MainActivity : SahlActivity() {
         col.addView(sectionHeader(getString(R.string.sec_heliboard), getString(R.string.sec_heliboard_sub)))
         col.addView(buildHeliBoardSection(), LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(18) })
 
-        // ────────────────── SECTION 4: SAHL EMERALD & GOLD ICON STYLER ──────────────────
+        // ────────────────── SECTION 4: SAHL EMERALD & GOLD ICON STYLER PRO ──────────────────
         col.addView(sectionHeader(getString(R.string.sec_icon_styler), getString(R.string.sec_icon_styler_sub)))
         val stylerCard = card()
 
-        // Toggle 1: Include App Name under icon (Switch)
         val labelToggleRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -331,21 +405,13 @@ class MainActivity : SahlActivity() {
             isChecked = SahlThemeShortcuts.defaultShowLabel(this@MainActivity)
             setOnCheckedChangeListener { _, checked ->
                 SahlThemeShortcuts.setDefaultShowLabel(this@MainActivity, checked)
-                // Also update any already-pinned 1x1 icon widgets if desired
-                val p = Sahl.prefs(this@MainActivity)
-                val ed = p.edit()
-                for (k in p.all.keys) {
-                    if (k.startsWith("ti_") && k.endsWith("_show_label")) ed.putBoolean(k, checked)
-                }
-                ed.apply()
-                SahlWidgets.updateAll(this@MainActivity)
+                SahlThemeShortcuts.refreshAllPinnedIcons(this@MainActivity)
                 renderStylerApps(currentSearchQuery)
             }
         }
         labelToggleRow.addView(labelSwitch)
         stylerCard.addView(labelToggleRow)
 
-        // Toggle 1b: Dockable Shortcut mode (so user can place in Bottom Dock if desired)
         val dockableRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -362,7 +428,6 @@ class MainActivity : SahlActivity() {
         dockableRow.addView(dockableSwitch)
         stylerCard.addView(dockableRow)
 
-        // Toggle 1c: Live Notification Badges (for WhatsApp & 1x1 themed app widgets)
         val badgeBtn = pillButton(
             if (BadgeListenerService.isEnabled(this)) getString(R.string.badges_enabled) else getString(R.string.enable_badges),
             !BadgeListenerService.isEnabled(this)
@@ -373,10 +438,10 @@ class MainActivity : SahlActivity() {
         }
         stylerCard.addView(badgeBtn, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(10) })
 
-        // Toggle 2: 3 Icon Border Styles (Full Gold Border / Gold Glyph on Emerald / Emerald Seal)
+        // 3 Icon Border Styles
         val styleModesRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            setPadding(0, 0, 0, px(12))
+            setPadding(0, 0, 0, px(8))
         }
         val modeOptions = listOf(
             SahlThemeShortcuts.ICON_STYLE_FILL to getString(R.string.style_fill),
@@ -389,13 +454,7 @@ class MainActivity : SahlActivity() {
                 setPadding(px(8), px(8), px(8), px(8))
                 setOnClickListener {
                     SahlThemeShortcuts.setDefaultIconStyle(this@MainActivity, modeId)
-                    val p = Sahl.prefs(this@MainActivity)
-                    val ed = p.edit()
-                    for (k in p.all.keys) {
-                        if (k.startsWith("ti_") && k.endsWith("_style_mode")) ed.putInt(k, modeId)
-                    }
-                    ed.apply()
-                    SahlWidgets.updateAll(this@MainActivity)
+                    SahlThemeShortcuts.refreshAllPinnedIcons(this@MainActivity)
                     updateIconStyleButtons()
                     renderStylerApps(currentSearchQuery)
                 }
@@ -406,6 +465,39 @@ class MainActivity : SahlActivity() {
         updateIconStyleButtons()
         stylerCard.addView(styleModesRow)
 
+        // 3 Icon Shapes (Squircle / Circle / Rounded)
+        val shapeRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, 0, 0, px(10))
+        }
+        val shapeOptions = listOf(
+            SahlThemeShortcuts.ICON_SHAPE_SQUIRCLE to getString(R.string.shape_squircle),
+            SahlThemeShortcuts.ICON_SHAPE_CIRCLE to getString(R.string.shape_circle),
+            SahlThemeShortcuts.ICON_SHAPE_ROUNDED to getString(R.string.shape_rounded)
+        )
+        for ((shapeId, shapeTitle) in shapeOptions) {
+            val btn = text(shapeTitle, 11.5f, col(R.color.text), true).apply {
+                gravity = Gravity.CENTER
+                setPadding(px(8), px(8), px(8), px(8))
+                setOnClickListener {
+                    SahlThemeShortcuts.setDefaultIconShape(this@MainActivity, shapeId)
+                    SahlThemeShortcuts.refreshAllPinnedIcons(this@MainActivity)
+                    updateIconShapeButtons()
+                    renderStylerApps(currentSearchQuery)
+                }
+            }.press(12f)
+            iconShapeButtons[shapeId] = btn
+            shapeRow.addView(btn, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = px(4) })
+        }
+        updateIconShapeButtons()
+        stylerCard.addView(shapeRow)
+
+        // Batch Refresh All Pinned Icons button
+        stylerCard.addView(pillButton(getString(R.string.refresh_icons_btn), false) {
+            SahlThemeShortcuts.refreshAllPinnedIcons(this)
+            Toast.makeText(this, R.string.icons_refreshed, Toast.LENGTH_SHORT).show()
+        }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(10) })
+
         val (sBox, _) = searchBox(getString(R.string.search_apps)) { q ->
             currentSearchQuery = q
             renderStylerApps(q)
@@ -413,6 +505,11 @@ class MainActivity : SahlActivity() {
         stylerCard.addView(sBox, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(10) })
         stylerGrid = GridLayout(this).apply { columnCount = 4 }
         stylerCard.addView(stylerGrid, LinearLayout.LayoutParams(-1, -2))
+        showAllAppsBtn = pillButton(if (ar) "عرض جميع التطبيقات" else "Show All Apps", false) {
+            showAllAppsExpanded = true
+            renderStylerApps(currentSearchQuery)
+        }.apply { visibility = View.GONE }
+        stylerCard.addView(showAllAppsBtn, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(8) })
         col.addView(stylerCard, LinearLayout.LayoutParams(-1, -2))
 
         root.addView(ScrollView(this).apply { addView(col) }, LinearLayout.LayoutParams(-1, 0, 1f))
@@ -425,9 +522,576 @@ class MainActivity : SahlActivity() {
         checkUpdate(false)
     }
 
+    private fun buildPresetsStrip(ar: Boolean): View {
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        for (p in presets) {
+            val cardBox = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                background = round(col(R.color.card), 18f, col(R.color.gold))
+                setPadding(px(14), px(12), px(14), px(12))
+                setOnClickListener { showApplyPresetDialog(p, ar) }
+            }.press(18f)
+
+            val top = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            top.addView(View(this).apply {
+                background = round(p.swatchColor, 10f, 0xFFD4AF37.toInt())
+            }, LinearLayout.LayoutParams(px(20), px(20)).apply { marginEnd = px(8) })
+            top.addView(text(if (ar) p.titleAr else p.titleEn, 14f, col(R.color.text), true))
+            cardBox.addView(top)
+            cardBox.addView(text(if (ar) p.subAr else p.subEn, 11f, col(R.color.sub)).apply {
+                setPadding(0, px(4), 0, 0)
+            })
+            row.addView(cardBox, LinearLayout.LayoutParams(px(176), -2).apply { marginEnd = px(8) })
+        }
+        return HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(row)
+        }
+    }
+
+    private fun showApplyPresetDialog(preset: ThemePreset, ar: Boolean) {
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(px(20), px(12), px(20), px(8))
+        }
+        container.addView(text(if (ar) preset.subAr else preset.subEn, 13.5f, col(R.color.sub)))
+        val soundCheck = CheckBox(this).apply {
+            text = getString(R.string.preset_with_sounds)
+            isChecked = false
+            setTextColor(col(R.color.text))
+            setPadding(0, px(10), 0, 0)
+        }
+        container.addView(soundCheck)
+
+        AlertDialog.Builder(this)
+            .setTitle(if (ar) preset.titleAr else preset.titleEn)
+            .setView(container)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val curOpts = WallpaperEngine.options(this)
+                WallpaperEngine.saveOptions(this, curOpts.copy(palette = preset.palette))
+                selectedStyle = preset.homeStyle
+                previewView.style = preset.homeStyle
+                previewView.invalidate()
+                updateWallpaperSelectionBorders()
+
+                SahlWidgets.setWidgetThemeMode(this, preset.widgetTheme)
+                SahlWidgets.setWidgetGlassAlpha(this, preset.glassAlpha)
+                SahlThemeShortcuts.setDefaultIconStyle(this, preset.iconStyle)
+                SahlThemeShortcuts.refreshAllPinnedIcons(this)
+                updateIconStyleButtons()
+                renderStylerApps(currentSearchQuery)
+
+                if (soundCheck.isChecked) {
+                    runWithWriteSettings {
+                        SahlSounds.applyFullPack(this)
+                        refreshSoundUi()
+                    }
+                }
+
+                Thread {
+                    WallpaperEngine.applyWallpaper(this, preset.homeStyle, WallpaperManager.FLAG_SYSTEM)
+                    WallpaperEngine.applyWallpaper(this, preset.lockStyle, WallpaperManager.FLAG_LOCK)
+                    runOnUiThread {
+                        Toast.makeText(this, R.string.preset_applied, Toast.LENGTH_SHORT).show()
+                    }
+                }.start()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun buildWallpaperCustomizerCard(ar: Boolean): View {
+        val c = card()
+        c.addView(text(if (ar) "تخصيص الاستوديو" else "Studio Customizer", 14.5f, col(R.color.emerald), true))
+
+        val palChips = HashMap<String, TextView>()
+        val palRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, px(6), 0, px(6))
+        }
+        val palettes = listOf(
+            WallpaperEngine.PALETTE_EMERALD to (if (ar) "زمردي" else "Emerald"),
+            WallpaperEngine.PALETTE_AMOLED to (if (ar) "AMOLED أسود" else "AMOLED Black"),
+            WallpaperEngine.PALETTE_SAPPHIRE to (if (ar) "ياقوت ليلي" else "Sapphire"),
+            WallpaperEngine.PALETTE_SAND to (if (ar) "رمال ذهبية" else "Desert Sand")
+        )
+        fun refreshPal() {
+            val cur = WallpaperEngine.options(this).palette
+            for ((k, btn) in palChips) {
+                val active = k == cur
+                btn.setTextColor(if (active) 0xFF072A22.toInt() else col(R.color.text))
+                btn.background = round(if (active) 0xFFF5C84C.toInt() else col(R.color.tonal), 11f, if (active) col(R.color.gold) else col(R.color.line))
+            }
+        }
+        for ((id, lbl) in palettes) {
+            val chip = text(lbl, 11.5f, col(R.color.text), true).apply {
+                setPadding(px(10), px(5), px(10), px(5))
+                setOnClickListener {
+                    val cur = WallpaperEngine.options(this@MainActivity)
+                    WallpaperEngine.saveOptions(this@MainActivity, cur.copy(palette = id))
+                    refreshPal()
+                    previewView.invalidate()
+                }
+            }.press(11f)
+            palChips[id] = chip
+            palRow.addView(chip, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = px(6) })
+        }
+        c.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(palRow) })
+
+        val calChips = HashMap<String, TextView>()
+        val calRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, px(4), 0, px(6))
+        }
+        val calOpts = listOf(
+            WallpaperEngine.CALLIGRAPHY_NONE to (if (ar) "بدون خط" else "No Calligraphy"),
+            WallpaperEngine.CALLIGRAPHY_BISMILLAH to (if (ar) "البسملة" else "Bismillah"),
+            WallpaperEngine.CALLIGRAPHY_AYAH to (if (ar) "آية اليوم" else "Daily Ayah"),
+            WallpaperEngine.CALLIGRAPHY_DHIKR to (if (ar) "الذكر" else "Dhikr")
+        )
+        fun refreshCal() {
+            val cur = WallpaperEngine.options(this).calligraphy
+            for ((k, btn) in calChips) {
+                val active = k == cur
+                btn.setTextColor(if (active) 0xFF072A22.toInt() else col(R.color.text))
+                btn.background = round(if (active) 0xFFF5C84C.toInt() else col(R.color.tonal), 11f, if (active) col(R.color.gold) else col(R.color.line))
+            }
+        }
+        for ((k, lbl) in calOpts) {
+            val chip = text(lbl, 11.5f, col(R.color.text), true).apply {
+                setPadding(px(10), px(5), px(10), px(5))
+                setOnClickListener {
+                    val cur = WallpaperEngine.options(this@MainActivity)
+                    WallpaperEngine.saveOptions(this@MainActivity, cur.copy(calligraphy = k))
+                    refreshCal()
+                    previewView.invalidate()
+                }
+            }.press(11f)
+            calChips[k] = chip
+            calRow.addView(chip, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = px(6) })
+        }
+        c.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(calRow) })
+
+        val subRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, px(4), 0, 0)
+        }
+        val safeBtn = text("", 11.5f, col(R.color.text), true).apply {
+            setPadding(px(10), px(5), px(10), px(5))
+        }.press(11f)
+        val parBtn = text("", 11.5f, col(R.color.text), true).apply {
+            setPadding(px(10), px(5), px(10), px(5))
+        }.press(11f)
+        fun refreshToggles() {
+            val opts = WallpaperEngine.options(this)
+            safeBtn.text = (if (opts.lockSafeZone) "✓ " else "") + (if (ar) "أمان ساعة القفل" else "Lock Safe Zone")
+            safeBtn.setTextColor(if (opts.lockSafeZone) 0xFF072A22.toInt() else col(R.color.text))
+            safeBtn.background = round(if (opts.lockSafeZone) 0xFFF5C84C.toInt() else col(R.color.tonal), 11f)
+            parBtn.text = (if (opts.parallax) "✓ " else "") + (if (ar) "تأثير العمق الحي" else "Live Parallax")
+            parBtn.setTextColor(if (opts.parallax) 0xFF072A22.toInt() else col(R.color.text))
+            parBtn.background = round(if (opts.parallax) 0xFFF5C84C.toInt() else col(R.color.tonal), 11f)
+        }
+        safeBtn.setOnClickListener {
+            val cur = WallpaperEngine.options(this)
+            WallpaperEngine.saveOptions(this, cur.copy(lockSafeZone = !cur.lockSafeZone))
+            refreshToggles()
+            previewView.invalidate()
+        }
+        parBtn.setOnClickListener {
+            val cur = WallpaperEngine.options(this)
+            WallpaperEngine.saveOptions(this, cur.copy(parallax = !cur.parallax))
+            refreshToggles()
+        }
+        subRow.addView(safeBtn, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = px(8) })
+        subRow.addView(parBtn)
+        c.addView(subRow)
+
+        refreshPal()
+        refreshCal()
+        refreshToggles()
+        return c
+    }
+
+    private fun buildWidgetStyleCard(): View {
+        val c = card()
+        c.addView(text(getString(R.string.w_style_title), 15f, col(R.color.emerald), true))
+
+        val themeChips = HashMap<String, TextView>()
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, px(8), 0, px(10))
+        }
+        val themes = listOf(
+            "dark" to getString(R.string.w_theme_dark),
+            "light" to getString(R.string.w_theme_light),
+            "auto" to getString(R.string.w_theme_auto)
+        )
+        fun refreshThemeChips() {
+            val cur = SahlWidgets.widgetThemeMode(this)
+            for ((k, btn) in themeChips) {
+                val active = k == cur
+                btn.setTextColor(if (active) 0xFF072A22.toInt() else col(R.color.text))
+                btn.background = round(if (active) 0xFFF5C84C.toInt() else col(R.color.tonal), 12f, if (active) col(R.color.gold) else col(R.color.line))
+            }
+        }
+        for ((k, lbl) in themes) {
+            val chip = text(lbl, 12f, col(R.color.text), true).apply {
+                gravity = Gravity.CENTER
+                setPadding(px(10), px(7), px(10), px(7))
+                setOnClickListener {
+                    SahlWidgets.setWidgetThemeMode(this@MainActivity, k)
+                    refreshThemeChips()
+                }
+            }.press(12f)
+            themeChips[k] = chip
+            row.addView(chip, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = px(6) })
+        }
+        refreshThemeChips()
+        c.addView(row)
+
+        val alphaLabel = text("${getString(R.string.w_glass_opacity)}: ${SahlWidgets.widgetGlassAlpha(this)}%", 12.5f, col(R.color.sub), true)
+        c.addView(alphaLabel)
+        val seek = SeekBar(this).apply {
+            max = 100
+            progress = SahlWidgets.widgetGlassAlpha(this@MainActivity)
+            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+                override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
+                    alphaLabel.text = "${getString(R.string.w_glass_opacity)}: $progress%"
+                }
+                override fun onStartTrackingTouch(sb: SeekBar?) {}
+                override fun onStopTrackingTouch(sb: SeekBar?) {
+                    SahlWidgets.setWidgetGlassAlpha(this@MainActivity, sb?.progress ?: 92)
+                }
+            })
+        }
+        c.addView(seek)
+        return c
+    }
+
+    private fun showSanctuaryBrowserDialog(ar: Boolean) {
+        val d = android.app.Dialog(this)
+        d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = round(col(R.color.bg), 22f, col(R.color.gold))
+            setPadding(px(16), px(16), px(16), px(16))
+        }
+        box.addView(text(getString(R.string.sanctuary_browser_title), 18f, col(R.color.emerald), true).apply {
+            setPadding(0, 0, 0, px(8))
+        })
+
+        var selectedCat = IslamicHomeData.sanctuaryCategory(this)
+        val catChips = HashMap<String, TextView>()
+        val catRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val listBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+
+        fun renderList() {
+            listBox.removeAllViews()
+            val favs = IslamicHomeData.favoriteAyahIds(this)
+            val pinnedId = IslamicHomeData.pinnedAyahId(this)
+            val ayahs = IslamicHomeData.ayahsForCategory(selectedCat)
+            for (a in ayahs) {
+                val item = card().apply {
+                    setPadding(px(12), px(10), px(12), px(10))
+                }
+                item.addView(text(a.ar, 15.5f, col(R.color.text), true))
+                item.addView(text(a.en, 12f, col(R.color.sub)).apply { setPadding(0, px(3), 0, px(3)) })
+                val footer = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                }
+                footer.addView(text(if (ar) a.refAr else a.refEn, 11.5f, col(R.color.emerald), true), LinearLayout.LayoutParams(0, -2, 1f))
+                val isFav = favs.contains(a.id)
+                val favBtn = text(if (isFav) "★" else "☆", 16f, col(R.color.gold), true).apply {
+                    setPadding(px(10), px(4), px(10), px(4))
+                    setOnClickListener {
+                        IslamicHomeData.toggleFavoriteAyah(this@MainActivity, a.id)
+                        renderList()
+                    }
+                }.press(10f)
+                val isPin = pinnedId == a.id
+                val pinBtn = text(if (isPin) "📌 " + (if (ar) "مثبتة" else "Pinned") else "📌", 12f, if (isPin) 0xFF072A22.toInt() else col(R.color.text), true).apply {
+                    background = round(if (isPin) 0xFFF5C84C.toInt() else col(R.color.tonal), 10f)
+                    setPadding(px(8), px(4), px(8), px(4))
+                    setOnClickListener {
+                        IslamicHomeData.setPinnedAyahId(this@MainActivity, if (isPin) null else a.id)
+                        SahlWidgets.updateAll(this@MainActivity)
+                        renderList()
+                    }
+                }.press(10f)
+                footer.addView(favBtn)
+                footer.addView(pinBtn)
+                item.addView(footer)
+                listBox.addView(item, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(8) })
+            }
+        }
+
+        fun refreshCatChips() {
+            for ((cat, btn) in catChips) {
+                val active = cat == selectedCat
+                btn.setTextColor(if (active) 0xFF072A22.toInt() else col(R.color.text))
+                btn.background = round(if (active) 0xFFF5C84C.toInt() else col(R.color.tonal), 12f)
+            }
+        }
+
+        for ((cat, _) in IslamicHomeData.categories) {
+            val chip = text(IslamicHomeData.categoryLabel(cat, ar), 12f, col(R.color.text), true).apply {
+                setPadding(px(10), px(6), px(10), px(6))
+                setOnClickListener {
+                    selectedCat = cat
+                    IslamicHomeData.setSanctuaryCategory(this@MainActivity, cat)
+                    SahlWidgets.updateAll(this@MainActivity)
+                    refreshCatChips()
+                    renderList()
+                }
+            }.press(12f)
+            catChips[cat] = chip
+            catRow.addView(chip, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = px(6) })
+        }
+        refreshCatChips()
+        renderList()
+
+        box.addView(HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            addView(catRow)
+        }, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(10) })
+        box.addView(ScrollView(this).apply { addView(listBox) }, LinearLayout.LayoutParams(-1, px(420)))
+        d.setContentView(box)
+        d.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setLayout(-1, -2)
+        }
+        d.show()
+    }
+
+    private fun rebuildFoldersCard() {
+        foldersCard.removeAllViews()
+        val ar = resources.configuration.locales[0].language == "ar"
+        foldersCard.addView(
+            buildFolderPinRow(
+                "all_sahl",
+                if (ar) "۞  تطبيقات سهل" else "۞  Sahl Apps",
+                null,
+                0,
+                0
+            )
+        )
+
+        val list = IslamicHomeData.folders(this)
+        list.forEachIndexed { idx, f ->
+            foldersCard.addView(View(this).apply { setBackgroundColor(col(R.color.line)) },
+                LinearLayout.LayoutParams(-1, 1).apply { topMargin = px(8); bottomMargin = px(8) })
+            foldersCard.addView(
+                buildFolderPinRow(
+                    f.id,
+                    "${f.emblem}  " + (if (ar) f.nameAr else f.nameEn),
+                    f,
+                    idx,
+                    list.size
+                )
+            )
+        }
+
+        foldersCard.addView(pillButton(getString(R.string.create_folder_btn), true) {
+            showFolderEditorDialog(null)
+        }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(12) })
+    }
+
+    private fun buildFolderPinRow(
+        folderId: String,
+        title: String,
+        folder: IslamicHomeData.Folder?,
+        idx: Int,
+        total: Int
+    ): View {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        row.addView(text(title, 15f, col(R.color.text), true), LinearLayout.LayoutParams(0, -2, 1f))
+        row.addView(pillButton(getString(R.string.preview_folder_btn), false) {
+            startActivity(Intent(this, SahlPopupActivity::class.java).putExtra("folder", folderId))
+        }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = px(6) })
+        row.addView(pillButton(getString(R.string.pin_folder_btn), true) {
+            val cleanTitle = title.substringAfter("  ", title).trim()
+            if (SahlThemeShortcuts.pinFolderIconNoBadge(this, folderId, cleanTitle)) {
+                Toast.makeText(this, R.string.shortcut_pinned, Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(this, R.string.widget_pin_guide, Toast.LENGTH_LONG).show()
+            }
+        })
+        box.addView(row)
+
+        if (folder != null) {
+            val ar = resources.configuration.locales[0].language == "ar"
+            val ctrl = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                setPadding(0, px(6), 0, 0)
+            }
+            ctrl.addView(text(if (ar) "تعديل" else "Edit", 11.5f, col(R.color.emerald), true).apply {
+                setPadding(px(8), px(4), px(8), px(4))
+                background = round(col(R.color.tonal), 8f)
+                setOnClickListener { showFolderEditorDialog(folder) }
+            }.press(8f), LinearLayout.LayoutParams(-2, -2).apply { marginEnd = px(6) })
+
+            if (idx > 0) {
+                ctrl.addView(text("↑", 12f, col(R.color.text), true).apply {
+                    setPadding(px(8), px(4), px(8), px(4))
+                    background = round(col(R.color.tonal), 8f)
+                    setOnClickListener {
+                        val list = IslamicHomeData.folders(this@MainActivity)
+                        val tmp = list[idx - 1]; list[idx - 1] = list[idx]; list[idx] = tmp
+                        IslamicHomeData.saveFolders(this@MainActivity, list)
+                        rebuildFoldersCard()
+                    }
+                }.press(8f), LinearLayout.LayoutParams(-2, -2).apply { marginEnd = px(6) })
+            }
+            if (idx < total - 1) {
+                ctrl.addView(text("↓", 12f, col(R.color.text), true).apply {
+                    setPadding(px(8), px(4), px(8), px(4))
+                    background = round(col(R.color.tonal), 8f)
+                    setOnClickListener {
+                        val list = IslamicHomeData.folders(this@MainActivity)
+                        val tmp = list[idx + 1]; list[idx + 1] = list[idx]; list[idx] = tmp
+                        IslamicHomeData.saveFolders(this@MainActivity, list)
+                        rebuildFoldersCard()
+                    }
+                }.press(8f), LinearLayout.LayoutParams(-2, -2).apply { marginEnd = px(6) })
+            }
+            ctrl.addView(text(if (ar) "حذف" else "Delete", 11.5f, col(R.color.danger), true).apply {
+                setPadding(px(8), px(4), px(8), px(4))
+                background = round(col(R.color.tonal), 8f)
+                setOnClickListener {
+                    val list = IslamicHomeData.folders(this@MainActivity).filter { it.id != folder.id }
+                    IslamicHomeData.saveFolders(this@MainActivity, list)
+                    rebuildFoldersCard()
+                }
+            }.press(8f))
+            box.addView(ctrl)
+        }
+        return box
+    }
+
+    private fun showFolderEditorDialog(existing: IslamicHomeData.Folder?) {
+        val ar = resources.configuration.locales[0].language == "ar"
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(px(16), px(12), px(16), px(8))
+        }
+        val etAr = EditText(this).apply {
+            hint = if (ar) "اسم المجلد بالعربية" else "Arabic Name"
+            setText(existing?.nameAr ?: "")
+        }
+        val etEn = EditText(this).apply {
+            hint = if (ar) "الاسم بالإنجليزية" else "English Name"
+            setText(existing?.nameEn ?: "")
+        }
+        box.addView(etAr)
+        box.addView(etEn)
+
+        var chosenEmblem = existing?.emblem ?: "۞"
+        val emblems = listOf("۞", "🕌", "📖", "📞", "📷", "🛠️", "⭐", "🌙")
+        val embBtns = HashMap<String, TextView>()
+        val embRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, px(8), 0, px(8))
+        }
+        fun refreshEmblems() {
+            for ((e, b) in embBtns) {
+                val active = e == chosenEmblem
+                b.background = round(if (active) 0xFFF5C84C.toInt() else col(R.color.tonal), 10f)
+            }
+        }
+        for (e in emblems) {
+            val b = text(e, 18f, col(R.color.text), true).apply {
+                setPadding(px(10), px(6), px(10), px(6))
+                setOnClickListener { chosenEmblem = e; refreshEmblems() }
+            }
+            embBtns[e] = b
+            embRow.addView(b, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = px(4) })
+        }
+        refreshEmblems()
+        box.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(embRow) })
+
+        val selectedPkgs = LinkedHashSet<String>(existing?.packages ?: emptyList())
+        val appListBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        fun renderPickList(q: String) {
+            appListBox.removeAllViews()
+            val nq = Norm.text(q.trim())
+            val filtered = if (nq.isEmpty()) installedApps else installedApps.filter {
+                it.normKey.contains(nq) || it.pkg.contains(nq)
+            }
+            for (app in filtered) {
+                val cb = CheckBox(this).apply {
+                    text = app.label
+                    isChecked = selectedPkgs.contains(app.pkg)
+                    setOnCheckedChangeListener { _, checked ->
+                        if (checked) selectedPkgs.add(app.pkg) else selectedPkgs.remove(app.pkg)
+                    }
+                }
+                appListBox.addView(cb)
+            }
+        }
+        val (sBox, _) = searchBox(getString(R.string.search_apps)) { q -> renderPickList(q) }
+        box.addView(sBox, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(6) })
+        renderPickList("")
+        box.addView(ScrollView(this).apply { addView(appListBox) }, LinearLayout.LayoutParams(-1, px(240)))
+
+        AlertDialog.Builder(this)
+            .setTitle(if (existing == null) (if (ar) "مجلد جديد" else "New Folder") else (if (ar) "تعديل المجلد" else "Edit Folder"))
+            .setView(box)
+            .setPositiveButton(android.R.string.ok) { _, _ ->
+                val list = IslamicHomeData.folders(this)
+                val nameAr = etAr.text.toString().trim().ifEmpty { "مجلد" }
+                val nameEn = etEn.text.toString().trim().ifEmpty { "Folder" }
+                if (existing == null) {
+                    list.add(
+                        IslamicHomeData.Folder(
+                            id = "custom_${System.currentTimeMillis()}",
+                            nameAr = nameAr,
+                            nameEn = nameEn,
+                            packages = selectedPkgs.toMutableList(),
+                            emblem = chosenEmblem
+                        )
+                    )
+                } else {
+                    list.firstOrNull { it.id == existing.id }?.apply {
+                        this.nameAr = nameAr
+                        this.nameEn = nameEn
+                        this.emblem = chosenEmblem
+                        this.packages.clear()
+                        this.packages.addAll(selectedPkgs)
+                    }
+                }
+                IslamicHomeData.saveFolders(this, list)
+                SahlWidgets.updateThemedIconsOnly(this)
+                rebuildFoldersCard()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
     private fun updateIconStyleButtons() {
         val cur = SahlThemeShortcuts.defaultIconStyle(this)
         for ((id, btn) in iconStyleButtons) {
+            val active = id == cur
+            btn.setTextColor(if (active) 0xFF072A22.toInt() else col(R.color.text))
+            btn.background = round(
+                if (active) 0xFFF5C84C.toInt() else col(R.color.tonal),
+                12f,
+                if (active) col(R.color.gold) else col(R.color.line)
+            )
+        }
+    }
+
+    private fun updateIconShapeButtons() {
+        val cur = SahlThemeShortcuts.defaultIconShape(this)
+        for ((id, btn) in iconShapeButtons) {
             val active = id == cur
             btn.setTextColor(if (active) 0xFF072A22.toInt() else col(R.color.text))
             btn.background = round(
@@ -449,7 +1113,8 @@ class MainActivity : SahlActivity() {
         title: String,
         desc: String,
         cls: Class<*>,
-        toggles: List<Triple<String, String, Boolean>>
+        toggles: List<Triple<String, String, Boolean>>,
+        extraAction: Pair<String, () -> Unit>? = null
     ): View {
         val c = card()
         c.addView(text(title, 16f, col(R.color.text), true))
@@ -489,32 +1154,17 @@ class MainActivity : SahlActivity() {
             })
         }
 
+        if (extraAction != null) {
+            c.addView(pillButton(extraAction.first, false, extraAction.second),
+                LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(8) })
+        }
+
         c.addView(pillButton(getString(R.string.pin_widget_btn), true) {
             if (!SahlThemeShortcuts.requestPinWidget(this, cls)) {
                 Toast.makeText(this, R.string.widget_pin_guide, Toast.LENGTH_LONG).show()
             }
         })
         return c
-    }
-
-    private fun buildFolderPinRow(folderId: String, title: String): View {
-        val row = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        row.addView(text(title, 15f, col(R.color.text), true), LinearLayout.LayoutParams(0, -2, 1f))
-        row.addView(pillButton(getString(R.string.preview_folder_btn), false) {
-            startActivity(Intent(this, SahlPopupActivity::class.java).putExtra("folder", folderId))
-        }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = px(6) })
-        row.addView(pillButton(getString(R.string.pin_folder_btn), true) {
-            val cleanTitle = title.removePrefix("۞  ").trim()
-            if (SahlThemeShortcuts.pinFolderIconNoBadge(this, folderId, cleanTitle)) {
-                Toast.makeText(this, R.string.shortcut_pinned, Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(this, R.string.widget_pin_guide, Toast.LENGTH_LONG).show()
-            }
-        })
-        return row
     }
 
     private fun loadAppsForStyler() {
@@ -541,19 +1191,22 @@ class MainActivity : SahlActivity() {
         val shown = if (nq.isEmpty()) installedApps else installedApps.filter {
             it.normKey.contains(nq) || it.pkg.contains(nq)
         }
+        val displayList = if (nq.isEmpty() && !showAllAppsExpanded) shown.take(48) else shown
+        showAllAppsBtn.visibility = if (nq.isEmpty() && !showAllAppsExpanded && shown.size > 48) View.VISIBLE else View.GONE
+
         val cellW = (resources.displayMetrics.widthPixels - px(68)) / 4
         val curStyle = SahlThemeShortcuts.defaultIconStyle(this)
+        val curShape = SahlThemeShortcuts.defaultIconShape(this)
         val showLbl = SahlThemeShortcuts.defaultShowLabel(this)
 
-        for (app in shown.take(48)) {
+        for (app in displayList) {
             val item = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER_HORIZONTAL
                 setPadding(px(4), px(8), px(4), px(8))
                 layoutParams = GridLayout.LayoutParams().apply { width = cellW }
 
-                // Live preview using the exact same Bitmap renderer as the 1x1 widget!
-                val bmp = SahlThemeShortcuts.createSahlSealIconBitmap(app.icon, null, curStyle)
+                val bmp = SahlThemeShortcuts.createSahlSealIconBitmap(app.icon, null, curStyle, curShape)
                 addView(ImageView(this@MainActivity).apply {
                     setImageBitmap(bmp)
                 }, LinearLayout.LayoutParams(px(54), px(54)))
@@ -635,11 +1288,55 @@ class MainActivity : SahlActivity() {
                     p.edit().putString("theme", next).apply()
                     recreate()
                 },
+                Triple(R.drawable.ic_save, getString(R.string.backup_export)) {
+                    val i = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "application/json"
+                        putExtra(Intent.EXTRA_TITLE, "SahlHome_Backup.json")
+                    }
+                    try { startActivityForResult(i, REQ_EXPORT_BACKUP) } catch (_: Exception) {}
+                },
+                Triple(R.drawable.ic_history, getString(R.string.backup_restore)) {
+                    val i = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "*/*"
+                    }
+                    try { startActivityForResult(i, REQ_IMPORT_BACKUP) } catch (_: Exception) {}
+                },
                 Triple(R.drawable.ic_check, getString(R.string.check_updates) + " · v" + BuildConfig.VERSION_NAME) {
                     checkUpdate(true)
                 }
             )
         )
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (resultCode != RESULT_OK || data?.data == null) return
+        val uri = data.data ?: return
+        when (requestCode) {
+            REQ_EXPORT_BACKUP -> {
+                val json = IslamicHomeData.exportBackupJson(this)
+                val ok = try {
+                    contentResolver.openOutputStream(uri)?.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+                    true
+                } catch (_: Exception) { false }
+                Toast.makeText(this, if (ok) R.string.backup_exported else R.string.backup_failed, Toast.LENGTH_SHORT).show()
+            }
+            REQ_IMPORT_BACKUP -> {
+                val text = try {
+                    contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
+                } catch (_: Exception) { null }
+                val ok = text != null && IslamicHomeData.importBackupJson(this, text)
+                Toast.makeText(this, if (ok) R.string.backup_restored else R.string.backup_failed, Toast.LENGTH_SHORT).show()
+                if (ok) {
+                    SahlThemeShortcuts.refreshAllPinnedIcons(this)
+                    SahlWidgets.updateAll(this)
+                    recreate()
+                }
+            }
+        }
     }
 
     private fun checkUpdate(manual: Boolean) {

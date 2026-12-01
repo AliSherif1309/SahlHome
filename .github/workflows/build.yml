@@ -37,11 +37,14 @@ jobs:
           MSG: ${{ github.event.head_commit.message }}
         run: |
           cp app/build/outputs/apk/release/*.apk SahlHome-v1.${{ github.run_number }}.apk
+          sha256sum SahlHome-v1.${{ github.run_number }}.apk > SHA256SUMS.txt
           printf '%s\n' "$MSG" | head -n 1 > notes.txt
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.${{ github.run_number }}
           name: Sahl Home v1.${{ github.run_number }}
           body_path: notes.txt
-          files: SahlHome-v1.${{ github.run_number }}.apk
+          files: |
+            SahlHome-v1.${{ github.run_number }}.apk
+            SHA256SUMS.txt
           make_latest: true

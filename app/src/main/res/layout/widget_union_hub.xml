@@ -1,134 +1,165 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/w_hub_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:gravity="center_vertical"
-    android:paddingStart="16dp"
-    android:paddingEnd="16dp"
-    android:paddingTop="10dp"
-    android:paddingBottom="10dp"
-    android:background="@drawable/widget_bg">
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/w_bg_img"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitXY"
+        android:src="@drawable/widget_bg" />
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
-        <TextClock
-            android:id="@+id/w_hub_clock"
-            android:fontFamily="@font/thmanyah"
-            android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center_vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="10dp"
-            android:format24Hour="HH:mm"
-            android:format12Hour="hh:mm"
-            android:textColor="#FFFFFF"
-            android:textSize="26sp"
-            android:textStyle="bold" />
-        <TextView
-            android:id="@+id/w_hub_title"
-            android:fontFamily="@font/thmanyah"
-            android:layout_width="0dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+            <TextClock
+                android:id="@+id/w_hub_clock"
+                android:fontFamily="@font/thmanyah"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="10dp"
+                android:format24Hour="HH:mm"
+                android:format12Hour="hh:mm"
+                android:textColor="#FFFFFF"
+                android:textSize="26sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/w_hub_title"
+                android:fontFamily="@font/thmanyah"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="۞  Sahl Union"
+                android:textColor="#F5C84C"
+                android:textSize="12.5sp"
+                android:textStyle="bold"
+                android:maxLines="1"/>
+            <TextView
+                android:id="@+id/w_hub_hijri"
+                android:fontFamily="@font/thmanyah"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#D9FFFFFF"
+                android:textSize="12sp"
+                android:maxLines="1"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/w_hub_prayer_row"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="۞  Sahl Union"
-            android:textColor="#F5C84C"
-            android:textSize="12.5sp"
-            android:textStyle="bold"
-            android:maxLines="1"/>
-        <TextView
-            android:id="@+id/w_hub_hijri"
-            android:fontFamily="@font/thmanyah"
-            android:layout_width="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:paddingTop="6dp"
+            android:paddingBottom="8dp">
+
+            <TextView
+                android:id="@+id/w_hub_prayer"
+                android:fontFamily="@font/thmanyah"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:maxLines="1"
+                android:ellipsize="end"/>
+
+            <Chronometer
+                android:id="@+id/w_hub_chrono"
+                android:fontFamily="@font/thmanyah"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:countDown="true"
+                android:textColor="#F5C84C"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/w_hub_actions_row"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textColor="#D9FFFFFF"
-            android:textSize="12sp"
-            android:maxLines="1"/>
+            android:orientation="horizontal"
+            android:gravity="center">
+
+            <TextView
+                android:id="@+id/w_hub_btn_search"
+                android:fontFamily="@font/thmanyah"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="5dp"
+                android:paddingTop="7dp"
+                android:paddingBottom="7dp"
+                android:gravity="center"
+                android:background="@drawable/widget_pill_bg"
+                android:textColor="#F5C84C"
+                android:textSize="11.5sp"
+                android:textStyle="bold"
+                android:maxLines="1"/>
+
+            <TextView
+                android:id="@+id/w_hub_btn_qibla"
+                android:fontFamily="@font/thmanyah"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="5dp"
+                android:paddingTop="7dp"
+                android:paddingBottom="7dp"
+                android:gravity="center"
+                android:background="@drawable/widget_pill_bg"
+                android:textColor="#F5C84C"
+                android:textSize="11.5sp"
+                android:textStyle="bold"
+                android:maxLines="1"/>
+
+            <TextView
+                android:id="@+id/w_hub_btn_tools"
+                android:fontFamily="@font/thmanyah"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="5dp"
+                android:paddingTop="7dp"
+                android:paddingBottom="7dp"
+                android:gravity="center"
+                android:background="@drawable/widget_pill_bg"
+                android:textColor="#F5C84C"
+                android:textSize="11.5sp"
+                android:textStyle="bold"
+                android:maxLines="1"/>
+
+            <TextView
+                android:id="@+id/w_hub_btn_apps"
+                android:fontFamily="@font/thmanyah"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:paddingTop="7dp"
+                android:paddingBottom="7dp"
+                android:gravity="center"
+                android:background="@drawable/widget_pill_bg"
+                android:textColor="#F5C84C"
+                android:textSize="11.5sp"
+                android:textStyle="bold"
+                android:maxLines="1"/>
+        </LinearLayout>
     </LinearLayout>
-
-    <TextView
-        android:id="@+id/w_hub_prayer"
-        android:fontFamily="@font/thmanyah"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingTop="6dp"
-        android:paddingBottom="8dp"
-        android:gravity="center"
-        android:textColor="#FFFFFF"
-        android:textSize="17sp"
-        android:textStyle="bold"
-        android:maxLines="1"
-        android:ellipsize="end"/>
-
-    <LinearLayout
-        android:id="@+id/w_hub_actions_row"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center">
-
-        <TextView
-            android:id="@+id/w_hub_btn_search"
-            android:fontFamily="@font/thmanyah"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginEnd="5dp"
-            android:paddingTop="7dp"
-            android:paddingBottom="7dp"
-            android:gravity="center"
-            android:background="@drawable/widget_pill_bg"
-            android:textColor="#F5C84C"
-            android:textSize="11.5sp"
-            android:textStyle="bold"
-            android:maxLines="1"/>
-
-        <TextView
-            android:id="@+id/w_hub_btn_qibla"
-            android:fontFamily="@font/thmanyah"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginEnd="5dp"
-            android:paddingTop="7dp"
-            android:paddingBottom="7dp"
-            android:gravity="center"
-            android:background="@drawable/widget_pill_bg"
-            android:textColor="#F5C84C"
-            android:textSize="11.5sp"
-            android:textStyle="bold"
-            android:maxLines="1"/>
-
-        <TextView
-            android:id="@+id/w_hub_btn_tools"
-            android:fontFamily="@font/thmanyah"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginEnd="5dp"
-            android:paddingTop="7dp"
-            android:paddingBottom="7dp"
-            android:gravity="center"
-            android:background="@drawable/widget_pill_bg"
-            android:textColor="#F5C84C"
-            android:textSize="11.5sp"
-            android:textStyle="bold"
-            android:maxLines="1"/>
-
-        <TextView
-            android:id="@+id/w_hub_btn_apps"
-            android:fontFamily="@font/thmanyah"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:paddingTop="7dp"
-            android:paddingBottom="7dp"
-            android:gravity="center"
-            android:background="@drawable/widget_pill_bg"
-            android:textColor="#F5C84C"
-            android:textSize="11.5sp"
-            android:textStyle="bold"
-            android:maxLines="1"/>
-    </LinearLayout>
-</LinearLayout>
+</FrameLayout>
