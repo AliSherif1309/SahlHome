@@ -128,3 +128,35 @@ Run the pull request checks locally with Gradle 8.9, Java 17, and Android SDK 35
 ```sh
 gradle :sahl-theme:testDebugUnitTest :sahl-theme:lintDebug :app:lintDebug :app:assembleDebug
 ```
+
+
+## Signature notifications
+
+Create a notification channel and request notification permission when required before posting.
+The shared kit returns a platform builder. Use a white monochrome drawable and localized text.
+The caller owns notification IDs, content intents, action PendingIntents, timer lifecycle, and cancellation.
+RemoteViews use native system typography.
+
+```kotlin
+import com.sahl.theme.SahlNotificationKit
+import com.sahl.theme.SahlNotificationKit.Content
+import com.sahl.theme.SahlNotificationKit.Item
+import com.sahl.theme.SahlNotificationKit.Status
+import com.sahl.theme.SahlNotificationKit.LiveState
+
+ // SahlTasks: daily briefing
+val tasks = SahlNotificationKit.buildBriefing(context, channelId, smallIcon,
+    Content("Today", "Your daily tasks", "2 tasks"),
+    listOf(Item("Review report", Status.TODAY), Item("Pay bill", Status.OVERDUE)))
+// SahlAdhan: countdown (elapsedRealtime, not wall-clock)
+val adhan = SahlNotificationKit.buildLive(context, channelId, smallIcon,
+    Content("Next prayer", "Maghrib"),
+    LiveState.Timer(android.os.SystemClock.elapsedRealtime() + 60_000))
+// SahlVoice: completion alert
+val voice = SahlNotificationKit.buildAlert(context, channelId, smallIcon,
+    Content("Dictation", "Transcription complete"), highlight = "Ready")
+```
+
+Import nested types explicitly (Content, Item, Status, LiveState) if needed.
+Set a content intent and post the built notification using NotificationManager.
+The compact view is 56dp; expanded content is subject to the system shade's size limits.

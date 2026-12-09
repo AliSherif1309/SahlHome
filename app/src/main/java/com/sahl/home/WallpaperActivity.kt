@@ -15,7 +15,6 @@ import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import java.text.SimpleDateFormat
@@ -155,8 +154,8 @@ class WallpaperActivity : SahlActivity() {
             val opts = WallpaperEngine.options(this)
             for ((k, btn) in palChips) {
                 val active = k == opts.palette
-                btn.setTextColor(if (active) 0xFF072A22.toInt() else col(R.color.text))
-                btn.background = round(if (active) 0xFFF5C84C.toInt() else col(R.color.tonal), 12f, if (active) col(R.color.gold) else col(R.color.line))
+                btn.setTextColor(if (active) col(R.color.legacy_on_selected) else col(R.color.text))
+                btn.background = round(if (active) col(R.color.legacy_selected) else col(R.color.tonal), 12f, if (active) col(R.color.gold) else col(R.color.line))
             }
         }
         for ((id, lbl) in palettes) {
@@ -192,8 +191,8 @@ class WallpaperActivity : SahlActivity() {
             val cur = WallpaperEngine.options(this).patternSubtlety
             for ((v, btn) in subChips) {
                 val active = kotlin.math.abs(cur - v) < 0.1f
-                btn.setTextColor(if (active) 0xFF072A22.toInt() else col(R.color.text))
-                btn.background = round(if (active) 0xFFF5C84C.toInt() else col(R.color.tonal), 12f, if (active) col(R.color.gold) else col(R.color.line))
+                btn.setTextColor(if (active) col(R.color.legacy_on_selected) else col(R.color.text))
+                btn.background = round(if (active) col(R.color.legacy_selected) else col(R.color.tonal), 12f, if (active) col(R.color.gold) else col(R.color.line))
             }
         }
         for ((v, lbl) in subtleties) {
@@ -227,8 +226,8 @@ class WallpaperActivity : SahlActivity() {
             val cur = WallpaperEngine.options(this).calligraphy
             for ((k, btn) in calChips) {
                 val active = k == cur
-                btn.setTextColor(if (active) 0xFF072A22.toInt() else col(R.color.text))
-                btn.background = round(if (active) 0xFFF5C84C.toInt() else col(R.color.tonal), 12f, if (active) col(R.color.gold) else col(R.color.line))
+                btn.setTextColor(if (active) col(R.color.legacy_on_selected) else col(R.color.text))
+                btn.background = round(if (active) col(R.color.legacy_selected) else col(R.color.tonal), 12f, if (active) col(R.color.gold) else col(R.color.line))
             }
         }
         for ((k, lbl) in calOpts) {
@@ -255,15 +254,11 @@ class WallpaperActivity : SahlActivity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, px(10), 0, 0)
         }
-        safeRow.addView(text(if (ar) "منطقة أمان ساعة القفل" else "Lock Clock Safe Zone", 13f, col(R.color.text), true), LinearLayout.LayoutParams(0, -2, 1f))
-        safeRow.addView(Switch(this).apply {
-            isChecked = WallpaperEngine.options(this@WallpaperActivity).lockSafeZone
-            setOnCheckedChangeListener { _, checked ->
-                val cur = WallpaperEngine.options(this@WallpaperActivity)
-                WallpaperEngine.saveOptions(this@WallpaperActivity, cur.copy(lockSafeZone = checked))
-                previewView.invalidate()
-            }
-        })
+        safeRow.addView(sahlToggle(getString(R.string.legacy_safe_zone), WallpaperEngine.options(this).lockSafeZone) { checked ->
+            val cur = WallpaperEngine.options(this)
+            WallpaperEngine.saveOptions(this, cur.copy(lockSafeZone = checked))
+            previewView.invalidate()
+        }, LinearLayout.LayoutParams(-1, -2))
         c.addView(safeRow)
 
         refreshCustomizer()
@@ -284,7 +279,7 @@ class WallpaperActivity : SahlActivity() {
     }
 
     private fun actionButton(label: String, primary: Boolean, onTap: () -> Unit): TextView =
-        text(label, 14f, if (primary) 0xFFFFFFFF.toInt() else col(R.color.emerald), true).apply {
+        text(label, 14f, if (primary) col(R.color.legacy_on_primary) else col(R.color.emerald), true).apply {
             gravity = Gravity.CENTER
             setPadding(px(12), px(12), px(12), px(12))
             background = round(if (primary) col(R.color.emerald) else col(R.color.tonal), 16f)
