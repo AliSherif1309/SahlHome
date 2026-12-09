@@ -259,21 +259,18 @@ abstract class SahlActivity : Activity() {
         Sahl.lastCrash(this)?.let { log ->
             Sahl.clearCrash(this)
             crashOpen = true
-            android.app.AlertDialog.Builder(this).setTitle("Sahl crash report")
-                .setMessage(log.take(1500))
-                .setPositiveButton("Copy") { _, _ ->
-                    getSystemService(android.content.ClipboardManager::class.java)
-                        .setPrimaryClip(android.content.ClipData.newPlainText("crash", log))
-                }
-                .setNegativeButton("Close", null)
-                .setOnDismissListener { crashOpen = false; onCrashClosed() }
-                .show()
+            confirmPanel(getString(R.string.legacy_crash_title), text(log.take(1500)),
+                getString(R.string.legacy_copy), getString(R.string.legacy_close),
+                onDismiss = { crashOpen = false; onCrashClosed() }) {
+                getSystemService(android.content.ClipboardManager::class.java)
+                    ?.setPrimaryClip(android.content.ClipData.newPlainText("crash", log))
+            }
         }
-        systemBars(col(R.color.bg), !night)
     }
 
     override fun setContentView(view: View?) {
         super.setContentView(view)
+        systemBars(col(R.color.bg), !night)
         if (view != null) {
             val l = view.paddingLeft; val t = view.paddingTop; val r = view.paddingRight; val b = view.paddingBottom
             view.setOnApplyWindowInsetsListener { v, insets ->
@@ -584,7 +581,7 @@ abstract class SahlActivity : Activity() {
                 setOnClickListener { d.dismiss(); go() }
             }.press(16f)
             row.addView(icon(ic, col(R.color.emerald), 22))
-            row.addView(text(label, 16f).apply { setPadding(px(18), 0, 0, 0) })
+            row.addView(text(label, 16f).apply { setPaddingRelative(px(18), 0, 0, 0) })
             box.addView(row)
         }
         footer?.let { box.addView(it, LinearLayout.LayoutParams(-1, -2)) }
@@ -597,6 +594,76 @@ abstract class SahlActivity : Activity() {
             w.attributes = w.attributes.apply { windowAnimations = android.R.style.Animation_InputMethod }
         }
         d.show()
+    }
+
+    /** Accessible platform-only Sahl checkable control. */
+    fun sahlToggle(label: CharSequence, initial: Boolean, onChange: (Boolean) -> Unit): TextView {
+        val control = text(label, 14f, col(R.color.text), true)
+        var checked = initial
+        fun render() {
+            control.isSelected = checked
+            control.background = round(col(if (checked) R.color.legacy_selected else R.color.tonal), 14f, col(if (checked) R.color.gold else R.color.line))
+            control.setTextColor(col(if (checked) R.color.legacy_on_selected else R.color.text))
+            control.setCompoundDrawablesRelativeWithIntrinsicBounds(if (checked) R.drawable.ic_check else R.drawable.ic_sahl_unchecked, 0, 0, 0)
+            control.compoundDrawableTintList = ColorStateList.valueOf(col(if (checked) R.color.legacy_on_selected else R.color.emerald))
+        }
+        control.apply {
+            minHeight = px(48)
+            gravity = Gravity.CENTER_VERTICAL
+            setPaddingRelative(px(12), px(8), px(12), px(8))
+            compoundDrawablePadding = px(8)
+            accessibilityDelegate = object : View.AccessibilityDelegate() {
+                override fun onInitializeAccessibilityNodeInfo(host: View, info: android.view.accessibility.AccessibilityNodeInfo) {
+                    super.onInitializeAccessibilityNodeInfo(host, info)
+                    info.className = "android.widget.CompoundButton"
+                    info.isCheckable = true
+                    info.isChecked = checked
+                }
+            }
+            setOnClickListener {
+                checked = !checked
+                render()
+                performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                onChange(checked)
+            }
+        }.press(14f)
+        render()
+        return control
+    }
+
+    fun confirmPanel(
+        title: CharSequence, content: View,
+        positive: CharSequence = getString(android.R.string.ok),
+        negative: CharSequence = getString(android.R.string.cancel),
+        onDismiss: (() -> Unit)? = null,
+        onConfirm: () -> Unit
+    ) {
+        if (isFinishing || isDestroyed) return
+        val dialog = android.app.Dialog(this)
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+        val panel = card().apply { background = round(col(R.color.card), 22f, col(R.color.gold)) }
+        panel.addView(text(title, 20f, col(R.color.text), true))
+        val scroll = android.widget.ScrollView(this).apply { addView(content) }
+        panel.addView(scroll, LinearLayout.LayoutParams(-1, -2).apply { topMargin = px(12); bottomMargin = px(12) })
+        val actions = LinearLayout(this).apply { gravity = Gravity.END }
+        fun action(label: CharSequence, primary: Boolean, click: () -> Unit) = text(label, 15f,
+            col(if (primary) R.color.legacy_on_selected else R.color.emerald), true).apply {
+            minHeight = px(48); gravity = Gravity.CENTER
+            setPaddingRelative(px(16), px(8), px(16), px(8))
+            background = round(col(if (primary) R.color.legacy_selected else R.color.tonal), 14f)
+            setOnClickListener { click() }
+        }.press(14f)
+        actions.addView(action(negative, false) { dialog.dismiss() }, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = px(8) })
+        actions.addView(action(positive, true) { dialog.dismiss(); onConfirm() }, LinearLayout.LayoutParams(0, -2, 1f))
+        panel.addView(actions)
+        dialog.setContentView(panel)
+        dialog.setOnDismissListener { onDismiss?.invoke() }
+        dialog.show()
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setLayout((resources.displayMetrics.widthPixels - px(32)).coerceAtLeast(px(240)), -2)
+            setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        }
     }
 
     fun toast(id: Int) = android.widget.Toast.makeText(this, id, android.widget.Toast.LENGTH_SHORT).show()

@@ -140,4 +140,7 @@
     <string name="backup_restored">Backup restored successfully</string>
     <string name="backup_failed">Could not read or write backup file</string>
     <string name="union_short_label">Theme</string>
+    <string name="legacy_crash_title">Sahl crash report</string>
+    <string name="legacy_copy">Copy</string>
+    <string name="legacy_close">Close</string>
 </resources>

@@ -140,4 +140,7 @@
     <string name="backup_restored">تمت استعادة النسخة الاحتياطية بنجاح</string>
     <string name="backup_failed">تعذّر قراءة أو حفظ ملف النسخة الاحتياطية</string>
     <string name="union_short_label">الثيم</string>
+    <string name="legacy_crash_title">تقرير تعطل سهل</string>
+    <string name="legacy_copy">نسخ</string>
+    <string name="legacy_close">إغلاق</string>
 </resources>

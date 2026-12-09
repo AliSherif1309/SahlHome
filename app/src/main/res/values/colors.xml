@@ -1,7 +1,7 @@
 <resources>
-    <color name="emerald">#0B5D4B</color>
+    <color name="emerald">#0E4D3B</color>
     <color name="emerald_dark">#073D32</color>
-    <color name="gold">#D4AF37</color>
+    <color name="gold">#D4A359</color>
     <color name="bg">#F7F5EE</color>
     <color name="text">#1B2A26</color>
     <color name="sub">#5E6B66</color>
@@ -11,4 +11,7 @@
     <color name="ripple">#220B5D4B</color>
     <color name="danger">#D64545</color>
     <color name="ok">#1E9E63</color>
+    <color name="legacy_selected">#D4A359</color>
+    <color name="legacy_on_selected">#092A21</color>
+    <color name="legacy_on_primary">#FFFFFF</color>
 </resources>
