@@ -42,7 +42,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="۞  Sahl Union"
+                android:text="@string/sahl_union_title"
                 android:textColor="#F5C84C"
                 android:textSize="12.5sp"
                 android:textStyle="bold"

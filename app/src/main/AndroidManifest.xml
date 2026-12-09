@@ -55,6 +55,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="com.sahl.action.UNION_APP" />
+            </intent-filter>
+            <meta-data android:name="com.sahl.union.short_label" android:resource="@string/union_short_label" />
+            <meta-data android:name="com.sahl.union.order" android:value="160" />
+            <meta-data android:name="com.sahl.union.badge_icon" android:resource="@drawable/sahl_notification_small" />
         </activity>
 
         <!-- Sahl Wallpaper Studio (also appears in Android's system wallpaper picker) -->
@@ -245,13 +251,9 @@
         <receiver android:name=".UpdateCheckReceiver" android:exported="false" />
 
         <provider
-            android:name="androidx.core.content.FileProvider"
+            android:name=".SahlShareProvider"
             android:authorities="${applicationId}.fileprovider"
             android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/file_paths" />
-        </provider>
+            android:grantUriPermissions="true" />
     </application>
 </manifest>

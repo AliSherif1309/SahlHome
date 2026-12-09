@@ -8,7 +8,6 @@ import android.content.Intent
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
-import androidx.core.content.FileProvider
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -149,7 +148,7 @@ object SahlHeliBoard {
                     zos.closeEntry()
                 }
             }
-            val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", zipFile)
+            val uri = SahlShareProvider.uriFor(context, zipFile.name)
             val share = Intent(Intent.ACTION_SEND).apply {
                 type = "application/zip"
                 putExtra(Intent.EXTRA_STREAM, uri)

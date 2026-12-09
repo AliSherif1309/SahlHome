@@ -1,0 +1,6 @@
+<resources>
+    <string name="sahl_union_title">Sahl Union</string>
+    <string name="sahl_union_empty">No other Sahl apps are installed</string>
+    <string name="sahl_union_launch_failed">Couldn’t open %1$s</string>
+    <string name="sahl_union_badge_description">%1$s, %2$s unread</string>
+</resources>

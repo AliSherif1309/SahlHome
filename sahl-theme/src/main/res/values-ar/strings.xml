@@ -1,0 +1,6 @@
+<resources>
+    <string name="sahl_union_title">اتحاد سهل</string>
+    <string name="sahl_union_empty">لا توجد تطبيقات سهل أخرى مثبّتة</string>
+    <string name="sahl_union_launch_failed">تعذّر فتح %1$s</string>
+    <string name="sahl_union_badge_description">%1$s، غير مقروء: %2$s</string>
+</resources>

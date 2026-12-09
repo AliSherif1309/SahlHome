@@ -139,4 +139,5 @@
     <string name="backup_exported">تم حفظ النسخة الاحتياطية بنجاح</string>
     <string name="backup_restored">تمت استعادة النسخة الاحتياطية بنجاح</string>
     <string name="backup_failed">تعذّر قراءة أو حفظ ملف النسخة الاحتياطية</string>
+    <string name="union_short_label">الثيم</string>
 </resources>

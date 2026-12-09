@@ -11,7 +11,6 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.provider.Settings
-import androidx.core.content.FileProvider
 import java.io.File
 import java.io.FileOutputStream
 import java.util.zip.ZipEntry
@@ -376,7 +375,7 @@ object SahlSounds {
                     zos.closeEntry()
                 }
             }
-            val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", zipFile)
+            val uri = SahlShareProvider.uriFor(context, zipFile.name)
             val share = Intent(Intent.ACTION_SEND).apply {
                 type = "application/zip"
                 putExtra(Intent.EXTRA_STREAM, uri)

@@ -317,7 +317,7 @@ class WallpaperPreviewView(c: Context) : View(c) {
     var showLockClock: Boolean = false
 
     private val thmanyahBase: Typeface = try {
-        resources.getFont(R.font.thmanyah)
+        resources.getFont(com.sahl.theme.R.font.thmanyah)
     } catch (_: Exception) {
         Typeface.DEFAULT
     }
