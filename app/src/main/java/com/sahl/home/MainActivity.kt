@@ -853,7 +853,7 @@ class MainActivity : SahlActivity() {
         foldersCard.addView(
             buildFolderPinRow(
                 "all_sahl",
-                if (ar) "۞  تطبيقات سهل" else "۞  Sahl Apps",
+                getString(com.sahl.theme.R.string.sahl_union_title),
                 null,
                 0,
                 0
@@ -867,7 +867,7 @@ class MainActivity : SahlActivity() {
             foldersCard.addView(
                 buildFolderPinRow(
                     f.id,
-                    "${f.emblem}  " + (if (ar) f.nameAr else f.nameEn),
+                    if (ar) f.nameAr else f.nameEn,
                     f,
                     idx,
                     list.size
@@ -892,12 +892,13 @@ class MainActivity : SahlActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
+        row.addView(icon(SahlFolderIcons.drawable(folder?.emblem), col(R.color.emerald), 24), LinearLayout.LayoutParams(px(24), px(24)).apply { marginEnd = px(8) })
         row.addView(text(title, 15f, col(R.color.text), true), LinearLayout.LayoutParams(0, -2, 1f))
         row.addView(pillButton(getString(R.string.preview_folder_btn), false) {
             startActivity(Intent(this, SahlPopupActivity::class.java).putExtra("folder", folderId))
         }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = px(6) })
         row.addView(pillButton(getString(R.string.pin_folder_btn), true) {
-            val cleanTitle = title.substringAfter("  ", title).trim()
+            val cleanTitle = title.trim()
             if (SahlThemeShortcuts.pinFolderIconNoBadge(this, folderId, cleanTitle)) {
                 Toast.makeText(this, R.string.shortcut_pinned, Toast.LENGTH_SHORT).show()
             } else {
@@ -977,8 +978,8 @@ class MainActivity : SahlActivity() {
         box.addView(etEn)
 
         var chosenEmblem = existing?.emblem ?: "۞"
-        val emblems = listOf("۞", "🕌", "📖", "📞", "📷", "🛠️", "⭐", "🌙")
-        val embBtns = HashMap<String, TextView>()
+        val emblems = SahlFolderIcons.entries
+        val embBtns = HashMap<String, ImageView>()
         val embRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(0, px(8), 0, px(8))
@@ -986,16 +987,20 @@ class MainActivity : SahlActivity() {
         fun refreshEmblems() {
             for ((e, b) in embBtns) {
                 val active = e == chosenEmblem
+                b.isSelected = active
+                b.imageTintList = android.content.res.ColorStateList.valueOf(col(if (active) R.color.legacy_on_selected else R.color.emerald))
                 b.background = round(if (active) col(R.color.legacy_selected) else col(R.color.tonal), 10f)
             }
         }
-        for (e in emblems) {
-            val b = text(e, 18f, col(R.color.text), true).apply {
-                setPadding(px(10), px(6), px(10), px(6))
+        for ((e, res, label) in emblems) {
+            val b = icon(res, col(R.color.emerald), 24).apply {
+                contentDescription = getString(label)
+                scaleType = ImageView.ScaleType.CENTER_INSIDE
+                setPadding(px(12), px(12), px(12), px(12))
                 setOnClickListener { chosenEmblem = e; refreshEmblems() }
-            }
+            }.press(10f)
             embBtns[e] = b
-            embRow.addView(b, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = px(4) })
+            embRow.addView(b, LinearLayout.LayoutParams(px(48), px(48)).apply { marginEnd = px(4) })
         }
         refreshEmblems()
         box.addView(HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; addView(embRow) })

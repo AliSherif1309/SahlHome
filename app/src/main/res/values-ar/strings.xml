@@ -162,4 +162,12 @@
     <string name="notif_preview_overdue">مهمة متأخرة</string>
     <string name="notif_preview_habit">عادة يومية</string>
     <string name="notif_preview_permission">فعّل الإشعارات لعرض المعاينات</string>
+    <string name="legacy_emblem_apps">التطبيقات</string>
+    <string name="legacy_emblem_prayer">الصلاة</string>
+    <string name="legacy_emblem_book">الكتاب</string>
+    <string name="legacy_emblem_phone">الهاتف</string>
+    <string name="legacy_emblem_media">الوسائط</string>
+    <string name="legacy_emblem_tools">الأدوات</string>
+    <string name="legacy_emblem_star">نجمة</string>
+    <string name="legacy_emblem_moon">الهلال</string>
 </resources>

@@ -766,7 +766,10 @@ class ThemedIconConfigureActivity : SahlActivity() {
 
         for (f in IslamicHomeData.folders(this)) {
             val fTitle = if (ar) f.nameAr else f.nameEn
-            foldersCard.addView(text("${f.emblem}  $fTitle", 15f, col(R.color.text), true).apply {
+            foldersCard.addView(text(fTitle, 15f, col(R.color.text), true).apply {
+                setCompoundDrawablesRelativeWithIntrinsicBounds(SahlFolderIcons.drawable(f.emblem), 0, 0, 0)
+                compoundDrawablePadding = px(8)
+                compoundDrawableTintList = android.content.res.ColorStateList.valueOf(col(R.color.emerald))
                 setPadding(px(8), px(10), px(8), px(10))
                 setOnClickListener {
                     completeConfig("folder", "", "", fTitle, f.id, curShowLbl, curStyle, curShape, f.emblem)
@@ -868,7 +871,7 @@ class SahlPopupActivity : SahlActivity() {
             showUnion()
             return
         }
-        val titleStr = folder.emblem + "  " + if (ar) folder.nameAr else folder.nameEn
+        val titleStr = if (ar) folder.nameAr else folder.nameEn
         val targetPkgs = folder.packages
 
         val outer = FrameLayout(this).apply {
@@ -888,7 +891,8 @@ class SahlPopupActivity : SahlActivity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(px(4), 0, px(4), px(12))
         }
-        hdr.addView(text(titleStr, 18f, 0xFFF5C84C.toInt(), true), LinearLayout.LayoutParams(0, -2, 1f))
+        hdr.addView(icon(SahlFolderIcons.drawable(folder.emblem), col(R.color.emerald), 24), LinearLayout.LayoutParams(px(24), px(24)).apply { marginEnd = px(8) })
+        hdr.addView(text(titleStr, 18f, col(R.color.emerald), true), LinearLayout.LayoutParams(0, -2, 1f))
         hdr.addView(iconButton(R.drawable.ic_close, 0, col(R.color.sub), 34, 18) { finish() })
         card.addView(hdr)
 

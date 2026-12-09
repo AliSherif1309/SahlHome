@@ -162,4 +162,12 @@
     <string name="notif_preview_overdue">Overdue task</string>
     <string name="notif_preview_habit">Daily habit</string>
     <string name="notif_preview_permission">Enable notifications to see previews</string>
+    <string name="legacy_emblem_apps">Apps</string>
+    <string name="legacy_emblem_prayer">Prayer</string>
+    <string name="legacy_emblem_book">Book</string>
+    <string name="legacy_emblem_phone">Phone</string>
+    <string name="legacy_emblem_media">Media</string>
+    <string name="legacy_emblem_tools">Tools</string>
+    <string name="legacy_emblem_star">Star</string>
+    <string name="legacy_emblem_moon">Moon</string>
 </resources>
