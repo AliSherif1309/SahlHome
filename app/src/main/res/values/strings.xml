@@ -150,4 +150,16 @@
     <string name="legacy_folder_ar">Arabic name</string>
     <string name="legacy_folder_en">English name</string>
     <string name="legacy_safe_zone">Lock clock safe zone</string>
+    <string name="notif_preview_section">Signature Notifications</string>
+    <string name="notif_preview_alert">Preview Alert</string>
+    <string name="notif_preview_briefing">Preview Briefing</string>
+    <string name="notif_preview_live">Preview Live Timer</string>
+    <string name="notif_preview_subtitle">Signature notification preview</string>
+    <string name="notif_preview_status">Preview</string>
+    <string name="notif_preview_open">Open</string>
+    <string name="notif_preview_highlight">Your Sahl alert is ready</string>
+    <string name="notif_preview_today">Today’s task</string>
+    <string name="notif_preview_overdue">Overdue task</string>
+    <string name="notif_preview_habit">Daily habit</string>
+    <string name="notif_preview_permission">Enable notifications to see previews</string>
 </resources>

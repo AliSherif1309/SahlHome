@@ -1280,8 +1280,72 @@ class MainActivity : SahlActivity() {
                     checkUpdate(true)
                 }
             ),
-            footer = SahlUnionCard(this)
+            footer = notificationPreviewSection()
         )
+    }
+
+    private var pendingNotificationPreview: Int? = null
+
+    private fun notificationPreviewSection(): View = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        addView(text(getString(R.string.notif_preview_section), 16f, col(R.color.emerald), true).apply {
+            setPaddingRelative(px(16), px(8), px(16), px(8))
+        })
+        listOf(R.string.notif_preview_alert, R.string.notif_preview_briefing, R.string.notif_preview_live).forEachIndexed { index, label ->
+            addView(pillButton(getString(label), false) { showNotificationPreview(index) },
+                LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = px(4) })
+        }
+        addView(SahlUnionCard(this@MainActivity))
+    }
+
+    private fun showNotificationPreview(index: Int) {
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            pendingNotificationPreview = index
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 831)
+            return
+        }
+        val manager = getSystemService(android.app.NotificationManager::class.java) ?: return
+        if (!manager.areNotificationsEnabled()) { toast(R.string.notif_preview_permission); return }
+        val channel = "signature_previews"
+        manager.createNotificationChannel(android.app.NotificationChannel(channel,
+            getString(R.string.notif_preview_section), android.app.NotificationManager.IMPORTANCE_DEFAULT))
+        val open = android.app.PendingIntent.getActivity(this, 830,
+            Intent(this, MainActivity::class.java), android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT)
+        val glyph = com.sahl.theme.R.drawable.sahl_notification_small
+        val content = com.sahl.theme.SahlNotificationKit.Content(
+            getString(listOf(R.string.notif_preview_alert, R.string.notif_preview_briefing, R.string.notif_preview_live)[index]),
+            getString(R.string.notif_preview_subtitle),
+            getString(R.string.notif_preview_status),
+            com.sahl.theme.SahlNotificationKit.Urgency.HIGHLIGHT)
+        val action = com.sahl.theme.SahlNotificationKit.Action(getString(R.string.notif_preview_open), open)
+        val builder = when (index) {
+            0 -> com.sahl.theme.SahlNotificationKit.buildAlert(this, channel, glyph, content,
+                getString(R.string.notif_preview_highlight), actions = listOf(action))
+            1 -> com.sahl.theme.SahlNotificationKit.buildBriefing(this, channel, glyph, content,
+                listOf(
+                    com.sahl.theme.SahlNotificationKit.Item(getString(R.string.notif_preview_today), com.sahl.theme.SahlNotificationKit.Status.TODAY),
+                    com.sahl.theme.SahlNotificationKit.Item(getString(R.string.notif_preview_overdue), com.sahl.theme.SahlNotificationKit.Status.OVERDUE),
+                    com.sahl.theme.SahlNotificationKit.Item(getString(R.string.notif_preview_habit), com.sahl.theme.SahlNotificationKit.Status.HABIT)),
+                listOf(action))
+            else -> com.sahl.theme.SahlNotificationKit.buildLive(this, channel, glyph, content,
+                com.sahl.theme.SahlNotificationKit.LiveState.Timer(android.os.SystemClock.elapsedRealtime() + 60_000),
+                actions = listOf(action)).setOngoing(false).setTimeoutAfter(60_000)
+        }
+        try {
+            manager.notify(8310 + index, builder.setContentIntent(open).setAutoCancel(true).build())
+        } catch (_: SecurityException) { toast(R.string.notif_preview_permission) }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 831) {
+            val index = pendingNotificationPreview
+            pendingNotificationPreview = null
+            if (index != null && grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED)
+                showNotificationPreview(index)
+            else toast(R.string.notif_preview_permission)
+        }
     }
 
     @Deprecated("Deprecated in Java")

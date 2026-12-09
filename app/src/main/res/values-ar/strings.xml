@@ -150,4 +150,16 @@
     <string name="legacy_folder_ar">الاسم بالعربية</string>
     <string name="legacy_folder_en">الاسم بالإنجليزية</string>
     <string name="legacy_safe_zone">منطقة أمان ساعة القفل</string>
+    <string name="notif_preview_section">إشعارات سهل المميزة</string>
+    <string name="notif_preview_alert">معاينة التنبيه</string>
+    <string name="notif_preview_briefing">معاينة الملخص</string>
+    <string name="notif_preview_live">معاينة المؤقت المباشر</string>
+    <string name="notif_preview_subtitle">معاينة الإشعار المميز</string>
+    <string name="notif_preview_status">معاينة</string>
+    <string name="notif_preview_open">فتح</string>
+    <string name="notif_preview_highlight">تنبيه سهل جاهز</string>
+    <string name="notif_preview_today">مهمة اليوم</string>
+    <string name="notif_preview_overdue">مهمة متأخرة</string>
+    <string name="notif_preview_habit">عادة يومية</string>
+    <string name="notif_preview_permission">فعّل الإشعارات لعرض المعاينات</string>
 </resources>
