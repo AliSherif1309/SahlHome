@@ -143,4 +143,11 @@
     <string name="legacy_crash_title">تقرير تعطل سهل</string>
     <string name="legacy_copy">نسخ</string>
     <string name="legacy_close">إغلاق</string>
+    <string name="legacy_decrease">تقليل الشفافية</string>
+    <string name="legacy_increase">زيادة الشفافية</string>
+    <string name="legacy_new_folder">مجلد جديد</string>
+    <string name="legacy_edit_folder">تعديل المجلد</string>
+    <string name="legacy_folder_ar">الاسم بالعربية</string>
+    <string name="legacy_folder_en">الاسم بالإنجليزية</string>
+    <string name="legacy_safe_zone">منطقة أمان ساعة القفل</string>
 </resources>

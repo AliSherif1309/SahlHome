@@ -143,4 +143,11 @@
     <string name="legacy_crash_title">Sahl crash report</string>
     <string name="legacy_copy">Copy</string>
     <string name="legacy_close">Close</string>
+    <string name="legacy_decrease">Decrease opacity</string>
+    <string name="legacy_increase">Increase opacity</string>
+    <string name="legacy_new_folder">New folder</string>
+    <string name="legacy_edit_folder">Edit folder</string>
+    <string name="legacy_folder_ar">Arabic name</string>
+    <string name="legacy_folder_en">English name</string>
+    <string name="legacy_safe_zone">Lock clock safe zone</string>
 </resources>

@@ -1,6 +1,5 @@
 package com.sahl.home
 
-import android.app.AlertDialog
 import android.app.WallpaperManager
 import android.content.ComponentName
 import android.content.Intent
@@ -10,7 +9,6 @@ import android.os.Bundle
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
-import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.GridLayout
@@ -18,8 +16,6 @@ import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.SeekBar
-import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
 import com.sahl.theme.SahlUnionCard
@@ -130,9 +126,9 @@ class MainActivity : SahlActivity() {
             setPadding(px(4), 0, px(4), px(12))
         })
 
-        updateBar = text("", 13f, 0xFF072A22.toInt(), true).apply {
+        updateBar = text("", 13f, col(R.color.legacy_on_selected), true).apply {
             visibility = View.GONE
-            background = round(0xFFF5C84C.toInt(), 14f)
+            background = round(col(R.color.legacy_selected), 14f)
             setPadding(px(14), px(10), px(14), px(10))
             gravity = Gravity.CENTER
         }
@@ -166,9 +162,9 @@ class MainActivity : SahlActivity() {
         fun refreshLockChip() {
             val on = previewView.showLockClock
             lockPreviewChip.text = (if (on) "✓  " else "👁  ") + getString(R.string.wp_lock_preview)
-            lockPreviewChip.setTextColor(if (on) 0xFF072A22.toInt() else col(R.color.text))
+            lockPreviewChip.setTextColor(if (on) col(R.color.legacy_on_selected) else col(R.color.text))
             lockPreviewChip.background = round(
-                if (on) 0xFFF5C84C.toInt() else col(R.color.tonal),
+                if (on) col(R.color.legacy_selected) else col(R.color.tonal),
                 12f,
                 if (on) col(R.color.gold) else col(R.color.line)
             )
@@ -189,7 +185,8 @@ class MainActivity : SahlActivity() {
         for (st in WallpaperEngine.styles) {
             val item = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(px(12), px(10), px(12), px(10))
+                minHeight = px(48)
+            setPadding(px(12), px(10), px(12), px(10))
                 layoutParams = GridLayout.LayoutParams().apply {
                     width = wpCellW
                     setMargins(px(3), px(3), px(3), px(3))
@@ -400,17 +397,12 @@ class MainActivity : SahlActivity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(px(4), px(2), px(4), px(10))
         }
-        labelToggleRow.addView(text(getString(R.string.icon_label_toggle), 14.5f, col(R.color.text), true),
-            LinearLayout.LayoutParams(0, -2, 1f))
-        val labelSwitch = Switch(this).apply {
-            isChecked = SahlThemeShortcuts.defaultShowLabel(this@MainActivity)
-            setOnCheckedChangeListener { _, checked ->
-                SahlThemeShortcuts.setDefaultShowLabel(this@MainActivity, checked)
-                SahlThemeShortcuts.refreshAllPinnedIcons(this@MainActivity)
-                renderStylerApps(currentSearchQuery)
-            }
+        val labelToggle = sahlToggle(getString(R.string.icon_label_toggle), SahlThemeShortcuts.defaultShowLabel(this)) { checked ->
+            SahlThemeShortcuts.setDefaultShowLabel(this, checked)
+            SahlThemeShortcuts.refreshAllPinnedIcons(this)
+            renderStylerApps(currentSearchQuery)
         }
-        labelToggleRow.addView(labelSwitch)
+        labelToggleRow.addView(labelToggle, LinearLayout.LayoutParams(-1, -2))
         stylerCard.addView(labelToggleRow)
 
         val dockableRow = LinearLayout(this).apply {
@@ -418,15 +410,10 @@ class MainActivity : SahlActivity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(px(4), 0, px(4), px(10))
         }
-        dockableRow.addView(text(getString(R.string.icon_dockable_toggle), 13.5f, col(R.color.sub), true),
-            LinearLayout.LayoutParams(0, -2, 1f))
-        val dockableSwitch = Switch(this).apply {
-            isChecked = SahlThemeShortcuts.defaultDockableMode(this@MainActivity)
-            setOnCheckedChangeListener { _, checked ->
-                SahlThemeShortcuts.setDefaultDockableMode(this@MainActivity, checked)
-            }
+        val dockableToggle = sahlToggle(getString(R.string.icon_dockable_toggle), SahlThemeShortcuts.defaultDockableMode(this)) { checked ->
+            SahlThemeShortcuts.setDefaultDockableMode(this, checked)
         }
-        dockableRow.addView(dockableSwitch)
+        dockableRow.addView(dockableToggle, LinearLayout.LayoutParams(-1, -2))
         stylerCard.addView(dockableRow)
 
         val badgeBtn = pillButton(
@@ -538,7 +525,7 @@ class MainActivity : SahlActivity() {
                 gravity = Gravity.CENTER_VERTICAL
             }
             top.addView(View(this).apply {
-                background = round(p.swatchColor, 10f, 0xFFD4AF37.toInt())
+                background = round(p.swatchColor, 10f, col(R.color.gold))
             }, LinearLayout.LayoutParams(px(20), px(20)).apply { marginEnd = px(8) })
             top.addView(text(if (ar) p.titleAr else p.titleEn, 14f, col(R.color.text), true))
             cardBox.addView(top)
@@ -559,18 +546,9 @@ class MainActivity : SahlActivity() {
             setPadding(px(20), px(12), px(20), px(8))
         }
         container.addView(text(if (ar) preset.subAr else preset.subEn, 13.5f, col(R.color.sub)))
-        val soundCheck = CheckBox(this).apply {
-            text = getString(R.string.preset_with_sounds)
-            isChecked = false
-            setTextColor(col(R.color.text))
-            setPadding(0, px(10), 0, 0)
-        }
-        container.addView(soundCheck)
-
-        AlertDialog.Builder(this)
-            .setTitle(if (ar) preset.titleAr else preset.titleEn)
-            .setView(container)
-            .setPositiveButton(android.R.string.ok) { _, _ ->
+        var includeSounds = false
+        container.addView(sahlToggle(getString(R.string.preset_with_sounds), false) { includeSounds = it })
+        confirmPanel(if (ar) preset.titleAr else preset.titleEn, container) {
                 val curOpts = WallpaperEngine.options(this)
                 WallpaperEngine.saveOptions(this, curOpts.copy(palette = preset.palette))
                 selectedStyle = preset.homeStyle
@@ -585,7 +563,7 @@ class MainActivity : SahlActivity() {
                 updateIconStyleButtons()
                 renderStylerApps(currentSearchQuery)
 
-                if (soundCheck.isChecked) {
+                if (includeSounds) {
                     runWithWriteSettings {
                         SahlSounds.applyFullPack(this)
                         refreshSoundUi()
@@ -599,9 +577,7 @@ class MainActivity : SahlActivity() {
                         Toast.makeText(this, R.string.preset_applied, Toast.LENGTH_SHORT).show()
                     }
                 }.start()
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+        }
     }
 
     private fun buildWallpaperCustomizerCard(ar: Boolean): View {
@@ -623,8 +599,8 @@ class MainActivity : SahlActivity() {
             val cur = WallpaperEngine.options(this).palette
             for ((k, btn) in palChips) {
                 val active = k == cur
-                btn.setTextColor(if (active) 0xFF072A22.toInt() else col(R.color.text))
-                btn.background = round(if (active) 0xFFF5C84C.toInt() else col(R.color.tonal), 11f, if (active) col(R.color.gold) else col(R.color.line))
+                btn.setTextColor(if (active) col(R.color.legacy_on_selected) else col(R.color.text))
+                btn.background = round(if (active) col(R.color.legacy_selected) else col(R.color.tonal), 11f, if (active) col(R.color.gold) else col(R.color.line))
             }
         }
         for ((id, lbl) in palettes) {
@@ -657,8 +633,8 @@ class MainActivity : SahlActivity() {
             val cur = WallpaperEngine.options(this).calligraphy
             for ((k, btn) in calChips) {
                 val active = k == cur
-                btn.setTextColor(if (active) 0xFF072A22.toInt() else col(R.color.text))
-                btn.background = round(if (active) 0xFFF5C84C.toInt() else col(R.color.tonal), 11f, if (active) col(R.color.gold) else col(R.color.line))
+                btn.setTextColor(if (active) col(R.color.legacy_on_selected) else col(R.color.text))
+                btn.background = round(if (active) col(R.color.legacy_selected) else col(R.color.tonal), 11f, if (active) col(R.color.gold) else col(R.color.line))
             }
         }
         for ((k, lbl) in calOpts) {
@@ -690,11 +666,11 @@ class MainActivity : SahlActivity() {
         fun refreshToggles() {
             val opts = WallpaperEngine.options(this)
             safeBtn.text = (if (opts.lockSafeZone) "✓ " else "") + (if (ar) "أمان ساعة القفل" else "Lock Safe Zone")
-            safeBtn.setTextColor(if (opts.lockSafeZone) 0xFF072A22.toInt() else col(R.color.text))
-            safeBtn.background = round(if (opts.lockSafeZone) 0xFFF5C84C.toInt() else col(R.color.tonal), 11f)
+            safeBtn.setTextColor(if (opts.lockSafeZone) col(R.color.legacy_on_selected) else col(R.color.text))
+            safeBtn.background = round(if (opts.lockSafeZone) col(R.color.legacy_selected) else col(R.color.tonal), 11f)
             parBtn.text = (if (opts.parallax) "✓ " else "") + (if (ar) "تأثير العمق الحي" else "Live Parallax")
-            parBtn.setTextColor(if (opts.parallax) 0xFF072A22.toInt() else col(R.color.text))
-            parBtn.background = round(if (opts.parallax) 0xFFF5C84C.toInt() else col(R.color.tonal), 11f)
+            parBtn.setTextColor(if (opts.parallax) col(R.color.legacy_on_selected) else col(R.color.text))
+            parBtn.background = round(if (opts.parallax) col(R.color.legacy_selected) else col(R.color.tonal), 11f)
         }
         safeBtn.setOnClickListener {
             val cur = WallpaperEngine.options(this)
@@ -735,8 +711,8 @@ class MainActivity : SahlActivity() {
             val cur = SahlWidgets.widgetThemeMode(this)
             for ((k, btn) in themeChips) {
                 val active = k == cur
-                btn.setTextColor(if (active) 0xFF072A22.toInt() else col(R.color.text))
-                btn.background = round(if (active) 0xFFF5C84C.toInt() else col(R.color.tonal), 12f, if (active) col(R.color.gold) else col(R.color.line))
+                btn.setTextColor(if (active) col(R.color.legacy_on_selected) else col(R.color.text))
+                btn.background = round(if (active) col(R.color.legacy_selected) else col(R.color.tonal), 12f, if (active) col(R.color.gold) else col(R.color.line))
             }
         }
         for ((k, lbl) in themes) {
@@ -754,22 +730,24 @@ class MainActivity : SahlActivity() {
         refreshThemeChips()
         c.addView(row)
 
-        val alphaLabel = text("${getString(R.string.w_glass_opacity)}: ${SahlWidgets.widgetGlassAlpha(this)}%", 12.5f, col(R.color.sub), true)
+        val alphaLabel = text(getString(R.string.w_glass_opacity), 12.5f, col(R.color.sub), true)
         c.addView(alphaLabel)
-        val seek = SeekBar(this).apply {
-            max = 100
-            progress = SahlWidgets.widgetGlassAlpha(this@MainActivity)
-            setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
-                    alphaLabel.text = "${getString(R.string.w_glass_opacity)}: $progress%"
-                }
-                override fun onStartTrackingTouch(sb: SeekBar?) {}
-                override fun onStopTrackingTouch(sb: SeekBar?) {
-                    SahlWidgets.setWidgetGlassAlpha(this@MainActivity, sb?.progress ?: 92)
-                }
-            })
+        var opacity = SahlWidgets.widgetGlassAlpha(this).coerceIn(0, 100)
+        val stepper = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        val value = text("", 16f, col(R.color.text), true).apply { gravity = Gravity.CENTER }
+        fun renderOpacity() {
+            value.text = java.text.NumberFormat.getPercentInstance(resources.configuration.locales[0]).format(opacity / 100.0)
         }
-        c.addView(seek)
+        fun adjust(delta: Int) {
+            opacity = (opacity + delta).coerceIn(0, 100)
+            renderOpacity()
+            SahlWidgets.setWidgetGlassAlpha(this, opacity)
+        }
+        stepper.addView(iconButton(R.drawable.ic_sahl_minus, sizeDp = 48) { adjust(-1) }.apply { contentDescription = getString(R.string.legacy_decrease) })
+        stepper.addView(value, LinearLayout.LayoutParams(0, -2, 1f))
+        stepper.addView(iconButton(R.drawable.ic_add, sizeDp = 48) { adjust(1) }.apply { contentDescription = getString(R.string.legacy_increase) })
+        renderOpacity()
+        c.addView(stepper)
         return c
     }
 
@@ -815,8 +793,8 @@ class MainActivity : SahlActivity() {
                     }
                 }.press(10f)
                 val isPin = pinnedId == a.id
-                val pinBtn = text(if (isPin) "📌 " + (if (ar) "مثبتة" else "Pinned") else "📌", 12f, if (isPin) 0xFF072A22.toInt() else col(R.color.text), true).apply {
-                    background = round(if (isPin) 0xFFF5C84C.toInt() else col(R.color.tonal), 10f)
+                val pinBtn = text(if (isPin) "📌 " + (if (ar) "مثبتة" else "Pinned") else "📌", 12f, if (isPin) col(R.color.legacy_on_selected) else col(R.color.text), true).apply {
+                    background = round(if (isPin) col(R.color.legacy_selected) else col(R.color.tonal), 10f)
                     setPadding(px(8), px(4), px(8), px(4))
                     setOnClickListener {
                         IslamicHomeData.setPinnedAyahId(this@MainActivity, if (isPin) null else a.id)
@@ -834,8 +812,8 @@ class MainActivity : SahlActivity() {
         fun refreshCatChips() {
             for ((cat, btn) in catChips) {
                 val active = cat == selectedCat
-                btn.setTextColor(if (active) 0xFF072A22.toInt() else col(R.color.text))
-                btn.background = round(if (active) 0xFFF5C84C.toInt() else col(R.color.tonal), 12f)
+                btn.setTextColor(if (active) col(R.color.legacy_on_selected) else col(R.color.text))
+                btn.background = round(if (active) col(R.color.legacy_selected) else col(R.color.tonal), 12f)
             }
         }
 
@@ -979,17 +957,20 @@ class MainActivity : SahlActivity() {
     }
 
     private fun showFolderEditorDialog(existing: IslamicHomeData.Folder?) {
-        val ar = resources.configuration.locales[0].language == "ar"
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(px(16), px(12), px(16), px(8))
         }
         val etAr = EditText(this).apply {
-            hint = if (ar) "اسم المجلد بالعربية" else "Arabic Name"
+            hint = getString(R.string.legacy_folder_ar)
+            typeface = font
+            minHeight = px(48)
             setText(existing?.nameAr ?: "")
         }
         val etEn = EditText(this).apply {
-            hint = if (ar) "الاسم بالإنجليزية" else "English Name"
+            hint = getString(R.string.legacy_folder_en)
+            typeface = font
+            minHeight = px(48)
             setText(existing?.nameEn ?: "")
         }
         box.addView(etAr)
@@ -1005,7 +986,7 @@ class MainActivity : SahlActivity() {
         fun refreshEmblems() {
             for ((e, b) in embBtns) {
                 val active = e == chosenEmblem
-                b.background = round(if (active) 0xFFF5C84C.toInt() else col(R.color.tonal), 10f)
+                b.background = round(if (active) col(R.color.legacy_selected) else col(R.color.tonal), 10f)
             }
         }
         for (e in emblems) {
@@ -1028,12 +1009,8 @@ class MainActivity : SahlActivity() {
                 it.normKey.contains(nq) || it.pkg.contains(nq)
             }
             for (app in filtered) {
-                val cb = CheckBox(this).apply {
-                    text = app.label
-                    isChecked = selectedPkgs.contains(app.pkg)
-                    setOnCheckedChangeListener { _, checked ->
-                        if (checked) selectedPkgs.add(app.pkg) else selectedPkgs.remove(app.pkg)
-                    }
+                val cb = sahlToggle(app.label, selectedPkgs.contains(app.pkg)) { checked ->
+                    if (checked) selectedPkgs.add(app.pkg) else selectedPkgs.remove(app.pkg)
                 }
                 appListBox.addView(cb)
             }
@@ -1043,10 +1020,7 @@ class MainActivity : SahlActivity() {
         renderPickList("")
         box.addView(ScrollView(this).apply { addView(appListBox) }, LinearLayout.LayoutParams(-1, px(240)))
 
-        AlertDialog.Builder(this)
-            .setTitle(if (existing == null) (if (ar) "مجلد جديد" else "New Folder") else (if (ar) "تعديل المجلد" else "Edit Folder"))
-            .setView(box)
-            .setPositiveButton(android.R.string.ok) { _, _ ->
+        confirmPanel(getString(if (existing == null) R.string.legacy_new_folder else R.string.legacy_edit_folder), box) {
                 val list = IslamicHomeData.folders(this)
                 val nameAr = etAr.text.toString().trim().ifEmpty { "مجلد" }
                 val nameEn = etEn.text.toString().trim().ifEmpty { "Folder" }
@@ -1072,18 +1046,16 @@ class MainActivity : SahlActivity() {
                 IslamicHomeData.saveFolders(this, list)
                 SahlWidgets.updateThemedIconsOnly(this)
                 rebuildFoldersCard()
-            }
-            .setNegativeButton(android.R.string.cancel, null)
-            .show()
+        }
     }
 
     private fun updateIconStyleButtons() {
         val cur = SahlThemeShortcuts.defaultIconStyle(this)
         for ((id, btn) in iconStyleButtons) {
             val active = id == cur
-            btn.setTextColor(if (active) 0xFF072A22.toInt() else col(R.color.text))
+            btn.setTextColor(if (active) col(R.color.legacy_on_selected) else col(R.color.text))
             btn.background = round(
-                if (active) 0xFFF5C84C.toInt() else col(R.color.tonal),
+                if (active) col(R.color.legacy_selected) else col(R.color.tonal),
                 12f,
                 if (active) col(R.color.gold) else col(R.color.line)
             )
@@ -1094,9 +1066,9 @@ class MainActivity : SahlActivity() {
         val cur = SahlThemeShortcuts.defaultIconShape(this)
         for ((id, btn) in iconShapeButtons) {
             val active = id == cur
-            btn.setTextColor(if (active) 0xFF072A22.toInt() else col(R.color.text))
+            btn.setTextColor(if (active) col(R.color.legacy_on_selected) else col(R.color.text))
             btn.background = round(
-                if (active) 0xFFF5C84C.toInt() else col(R.color.tonal),
+                if (active) col(R.color.legacy_selected) else col(R.color.tonal),
                 12f,
                 if (active) col(R.color.gold) else col(R.color.line)
             )
@@ -1134,9 +1106,9 @@ class MainActivity : SahlActivity() {
                 fun refreshChip() {
                     val on = SahlWidgets.opt(this, prefKey, defVal)
                     chip.text = (if (on) "✓  " else "✕  ") + labelText
-                    chip.setTextColor(if (on) 0xFF072A22.toInt() else col(R.color.sub))
+                    chip.setTextColor(if (on) col(R.color.legacy_on_selected) else col(R.color.sub))
                     chip.background = round(
-                        if (on) 0xFFF5C84C.toInt() else col(R.color.tonal),
+                        if (on) col(R.color.legacy_selected) else col(R.color.tonal),
                         12f,
                         if (on) col(R.color.gold) else col(R.color.line)
                     )
@@ -1244,7 +1216,7 @@ class MainActivity : SahlActivity() {
     }
 
     private fun pillButton(label: String, primary: Boolean, onTap: () -> Unit): TextView =
-        text(label, 12.5f, if (primary) 0xFFFFFFFF.toInt() else col(R.color.emerald), true).apply {
+        text(label, 12.5f, if (primary) col(R.color.legacy_on_primary) else col(R.color.emerald), true).apply {
             gravity = Gravity.CENTER
             setPadding(px(12), px(10), px(12), px(10))
             background = round(if (primary) col(R.color.emerald) else col(R.color.tonal), 14f)
@@ -1442,9 +1414,9 @@ class MainActivity : SahlActivity() {
                 gravity = Gravity.CENTER_VERTICAL
             }
 
-            val playBtn = text("▶", 14f, 0xFF072A22.toInt(), true).apply {
+            val playBtn = text("▶", 14f, col(R.color.legacy_on_selected), true).apply {
                 gravity = Gravity.CENTER
-                background = round(0xFFF5C84C.toInt(), 18f, col(R.color.gold))
+                background = round(col(R.color.legacy_selected), 18f, col(R.color.gold))
                 setOnClickListener {
                     SahlSounds.playPreview(this@MainActivity, item) {
                         runOnUiThread { refreshSoundUi() }
@@ -1496,9 +1468,9 @@ class MainActivity : SahlActivity() {
         for ((id, btn) in soundPlayButtons) {
             val isPlaying = id == playing
             btn.text = if (isPlaying) "■" else "▶"
-            btn.setTextColor(if (isPlaying) 0xFFFFFFFF.toInt() else 0xFF072A22.toInt())
+            btn.setTextColor(if (isPlaying) col(R.color.legacy_on_primary) else col(R.color.legacy_on_selected))
             btn.background = round(
-                if (isPlaying) col(R.color.emerald) else 0xFFF5C84C.toInt(),
+                if (isPlaying) col(R.color.emerald) else col(R.color.legacy_selected),
                 18f,
                 col(R.color.gold)
             )
@@ -1520,9 +1492,9 @@ class MainActivity : SahlActivity() {
                 else -> R.string.set_notification
             }
             chip.text = (if (active) "✓  " else "") + getString(labelRes)
-            chip.setTextColor(if (active) 0xFF072A22.toInt() else col(R.color.text))
+            chip.setTextColor(if (active) col(R.color.legacy_on_selected) else col(R.color.text))
             chip.background = round(
-                if (active) 0xFFF5C84C.toInt() else col(R.color.tonal),
+                if (active) col(R.color.legacy_selected) else col(R.color.tonal),
                 10f,
                 if (active) col(R.color.gold) else col(R.color.line)
             )
