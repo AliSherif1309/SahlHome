@@ -185,8 +185,8 @@ class MainActivity : SahlActivity() {
         for (st in WallpaperEngine.styles) {
             val item = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                minHeight = px(48)
-            setPadding(px(12), px(10), px(12), px(10))
+                minimumHeight = px(48)
+                setPadding(px(12), px(10), px(12), px(10))
                 layoutParams = GridLayout.LayoutParams().apply {
                     width = wpCellW
                     setMargins(px(3), px(3), px(3), px(3))
