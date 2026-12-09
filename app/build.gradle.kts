@@ -34,5 +34,5 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 dependencies {
-    implementation("androidx.core:core:1.12.0")
+    implementation(project(":sahl-theme"))
 }

@@ -9,6 +9,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.sahl.theme.SahlNotificationStyle
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
@@ -78,7 +79,7 @@ object Updater {
         val launch = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName) ?: return
         val open = PendingIntent.getActivity(ctx, 5, launch, PendingIntent.FLAG_IMMUTABLE)
         try {
-            nm.notify(500, SahlNotif.apply(ctx, Notification.Builder(ctx, "updates"))
+            nm.notify(500, SahlNotificationStyle.apply(ctx, Notification.Builder(ctx, "updates"))
                 .setContentTitle(availableText(ctx, r))
                 .setContentText(r.notes.ifBlank { updateNowText(ctx) })
                 .setContentIntent(open).setAutoCancel(true).build())

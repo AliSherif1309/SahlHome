@@ -8,6 +8,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
@@ -21,7 +22,6 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.service.wallpaper.WallpaperService
 import android.view.SurfaceHolder
-import androidx.core.graphics.ColorUtils
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.sin
@@ -122,6 +122,17 @@ object WallpaperEngine {
         return (color and 0x00FFFFFF) or (a shl 24)
     }
 
+    private fun blendArgb(from: Int, to: Int, fraction: Float): Int {
+        val inverse = 1f - fraction
+        fun blend(start: Int, end: Int) = (start * inverse + end * fraction).toInt()
+        return Color.argb(
+            blend(Color.alpha(from), Color.alpha(to)),
+            blend(Color.red(from), Color.red(to)),
+            blend(Color.green(from), Color.green(to)),
+            blend(Color.blue(from), Color.blue(to))
+        )
+    }
+
     /** Renders the given Sahl wallpaper onto any Canvas of size (w x h). */
     fun draw(
         canvas: Canvas,
@@ -166,7 +177,7 @@ object WallpaperEngine {
                     val c1 = skyPaletteForPhase(skyState.phase)
                     val c2 = skyPaletteForPhase(skyState.nextPhase)
                     val blended = IntArray(3) { idx ->
-                        ColorUtils.blendARGB(c1[idx], c2[idx], skyState.blend)
+                        blendArgb(c1[idx], c2[idx], skyState.blend)
                     }
                     bgPaint.shader = LinearGradient(0f, 0f, 0f, h, blended, floatArrayOf(0f, 0.65f, 1f), Shader.TileMode.CLAMP)
                 }
@@ -553,7 +564,7 @@ object WallpaperEngine {
                     textSize = if (phrase.length > 35) w * 0.036f else w * 0.048f
                     if (context != null) {
                         typeface = try {
-                            Typeface.create(context.resources.getFont(R.font.thmanyah), Typeface.BOLD)
+                            Typeface.create(context.resources.getFont(com.sahl.theme.R.font.thmanyah), Typeface.BOLD)
                         } catch (_: Exception) {
                             Typeface.DEFAULT_BOLD
                         }

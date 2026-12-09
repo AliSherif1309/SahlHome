@@ -22,6 +22,7 @@ import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.TextView
 import android.widget.Toast
+import com.sahl.theme.SahlUnionCard
 
 /**
  * Sahl Theme, Widgets & 4K Wallpaper Studio v2:
@@ -1306,7 +1307,8 @@ class MainActivity : SahlActivity() {
                 Triple(R.drawable.ic_check, getString(R.string.check_updates) + " · v" + BuildConfig.VERSION_NAME) {
                     checkUpdate(true)
                 }
-            )
+            ),
+            footer = SahlUnionCard(this)
         )
     }
 

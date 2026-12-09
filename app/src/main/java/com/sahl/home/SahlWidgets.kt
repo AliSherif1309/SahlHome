@@ -29,6 +29,8 @@ import java.time.ZoneId
 import java.time.chrono.HijrahDate
 import java.time.format.DateTimeFormatter
 import java.util.Date
+import com.sahl.theme.SahlUnionCard
+import com.sahl.theme.R as ThemeR
 
 /**
  * Native Android Home Screen Widgets for the user's real phone launcher:
@@ -240,7 +242,7 @@ object SahlWidgets {
 
         v.setTextColor(R.id.w_hub_clock, ink)
         v.setViewVisibility(R.id.w_hub_clock, vis(opt(c, "w_hub_clock", true)))
-        v.setTextViewText(R.id.w_hub_title, if (ar) "۞  اتحاد سهل" else "۞  Sahl Union")
+        v.setTextViewText(R.id.w_hub_title, c.getString(ThemeR.string.sahl_union_title))
         v.setTextColor(R.id.w_hub_title, gold)
         v.setTextViewText(R.id.w_hub_hijri, hijriText(c).removePrefix("۞  "))
         v.setTextColor(R.id.w_hub_hijri, sub)
@@ -857,25 +859,17 @@ class ThemedIconConfigureActivity : SahlActivity() {
 }
 
 class SahlPopupActivity : SahlActivity() {
-    private val allSahlPkgs = listOf(
-        "com.sahl.phone", "com.sahl.contacts", "com.sahl.messages", "com.sahl.adhan",
-        "com.sahl.qibla", "com.aly.trueqibla", "com.sahl.files", "com.sahl.gallery",
-        "com.sahl.camera", "com.sahl.tools", "com.aly.sahlsync", "com.aly.sahlpdf", "com.sahl.pdf", "com.sahl.timer",
-        "com.sahl.home"
-    )
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val folderId = intent.getStringExtra("folder") ?: "all_sahl"
         val ar = resources.configuration.locales[0].language == "ar"
         val folder = IslamicHomeData.folders(this).firstOrNull { it.id == folderId }
-        val emblem = folder?.emblem ?: "۞"
-        val titleStr = when {
-            folder != null -> "$emblem  " + (if (ar) folder.nameAr else folder.nameEn)
-            ar -> "۞  تطبيقات سهل"
-            else -> "۞  Sahl Apps"
+        if (folder == null) {
+            showUnion()
+            return
         }
-        val targetPkgs = folder?.packages ?: allSahlPkgs
+        val titleStr = folder.emblem + "  " + if (ar) folder.nameAr else folder.nameEn
+        val targetPkgs = folder.packages
 
         val outer = FrameLayout(this).apply {
             setBackgroundColor(0x88000000.toInt())
@@ -960,5 +954,23 @@ class SahlPopupActivity : SahlActivity() {
         })
 
         setContentView(outer)
+    }
+
+    private fun showUnion() {
+        val union = SahlUnionCard(this, BadgeListenerService::countFor) { finish() }
+        if (union.visibility == View.GONE) {
+            toast(ThemeR.string.sahl_union_empty)
+            finish()
+            return
+        }
+        val backdrop = FrameLayout(this).apply {
+            setBackgroundColor(0x88000000.toInt())
+            setOnClickListener { finish() }
+            union.isClickable = true
+            addView(union, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER).apply {
+                setMargins(px(20), px(20), px(20), px(20))
+            })
+        }
+        setContentView(backdrop)
     }
 }

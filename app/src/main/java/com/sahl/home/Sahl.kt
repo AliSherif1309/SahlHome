@@ -243,7 +243,7 @@ abstract class SahlActivity : Activity() {
     val dp get() = resources.displayMetrics.density
     fun px(v: Int) = (v * dp).toInt()
     fun col(id: Int) = getColor(id)
-    val font: Typeface? by lazy { try { resources.getFont(R.font.thmanyah) } catch (e: Exception) { null } }
+    val font: Typeface? by lazy { try { resources.getFont(com.sahl.theme.R.font.thmanyah) } catch (e: Exception) { null } }
     val rtl get() = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
     val night get() = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
@@ -563,7 +563,7 @@ abstract class SahlActivity : Activity() {
     fun fab(res: Int, go: () -> Unit) = iconButton(res, col(R.color.emerald), 0xFFFFFFFF.toInt(), 58, 26, go).apply { elevation = 6f * dp }
 
     /** Bottom sheet with icon actions. Items: (icon, label, action). */
-    fun sheet(title: String?, items: List<Triple<Int, String, () -> Unit>>) {
+    fun sheet(title: String?, items: List<Triple<Int, String, () -> Unit>>, footer: View? = null) {
         val d = android.app.Dialog(this)
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -587,6 +587,7 @@ abstract class SahlActivity : Activity() {
             row.addView(text(label, 16f).apply { setPadding(px(18), 0, 0, 0) })
             box.addView(row)
         }
+        footer?.let { box.addView(it, LinearLayout.LayoutParams(-1, -2)) }
         d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
         d.setContentView(box)
         d.window?.let { w ->
