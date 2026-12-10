@@ -8,8 +8,12 @@ import org.w3c.dom.Element
 
 class ArabicStringsQualityTest {
     private val badWords = Regex(
-        """(?<![\p{L}\p{M}])(?:[وفبك]?(?:ال|لل|ل)?)(اعدادات|اشعارات|اضافة|الغاء|اغلاق|انشاء|ايقاف|اظهار|اخفاء|اعادة|ارسال|اذن|امس|او|اكثر|اقل|افضل|اسبوع|قائمه|نسخه|مهمه|عاده|شاشه|لغه|نافذه|الي|علي|حتي|اخري|متي)(?![\p{L}\p{M}])"""
+        """(?<![\p{L}\p{M}])(?:[وفبك]?(?:ال|لل|ل)?)(اعدادات|اشعارات|اضافة|الغاء|اغلاق|انشاء|ايقاف|اظهار|اخفاء|اعادة|ارسال|اذن|امس|او|اكثر|اقل|افضل|اسبوع|قائمه|نسخه|مهمه|عاده|شاشه|لغه|نافذه|الي|علي|حتي|اخري|متي|متبقى|تالى|حالى|يومى|افتراضى|تلقائى|هجرى|ميلادى|عربى|صوتى|الذى|التى|باقى|ماضى|شهرى|أسبوعى|اسبوعى|سنوى|فورى|يدوى|محلى|رئيسى|أساسى|اساسى|إضافى|اضافى|نهائى)(?![\p{L}\p{M}])"""
     )
+    // Standalone فى (checked without prefix stripping to avoid colliding with verb وفى)
+    private val undottedFi = Regex("""(?<![\p{L}\p{M}])فى(?![\p{L}\p{M}])""")
+    // Ungrammatical indefinite nominative defective nouns (الاسم المنقوص النكرة المرفوع) without الـ
+    private val indefiniteDefective = Regex("""(?<![\p{L}\p{M}])(?:جاري|باقي|خالي|ساري|تالي)(?![\p{L}\p{M}])""")
     private val arabic = Regex("""[\p{IsArabic}&&\p{L}]""")
     private val comma = Regex("""[\p{IsArabic}&&\p{L}][\p{M}]*\s*,\s*[\p{IsArabic}&&\p{L}]""")
     private val technical = Regex("""https?://[^\s]+|[A-Za-z0-9_./-]+(?:[?;][A-Za-z0-9_./=&%-]+)+""")
@@ -75,8 +79,13 @@ class ArabicStringsQualityTest {
 
     private fun proseErrors(value: String): List<String> {
         val clean = technical.replace(format.replace(value, ""), "")
+        val unaccented = clean.replace(Regex("""[\p{M}]"""), "")
         val errors = mutableListOf<String>()
-        badWords.findAll(clean).forEach { errors.add("incorrect spelling: " + it.value) }
+        badWords.findAll(unaccented).forEach { errors.add("incorrect spelling: " + it.value) }
+        undottedFi.findAll(unaccented).forEach { errors.add("incorrect spelling: " + it.value) }
+        indefiniteDefective.findAll(clean).forEach {
+            errors.add("indefinite defective noun '${it.value}': use tanween kasr (جارٍ/باقٍ/خالٍ/سارٍ/تالٍ) or definite form")
+        }
         if (arabic.containsMatchIn(clean) && ('?' in clean || ';' in clean)) errors.add("ASCII question mark or semicolon")
         if (comma.containsMatchIn(clean)) errors.add("ASCII comma between Arabic words")
         if (Regex(" {2,}").containsMatchIn(value)) errors.add("double spaces")
@@ -119,10 +128,24 @@ class ArabicStringsQualityTest {
     }
 
     @Test fun detectsRegressions() {
-        for (bad in listOf("الاعدادات", "والاشعارات", "قائمه", "علي", "هل انتهيت?", "نعم; لا", "حفظ, إلغاء", "حفظ  الآن")) {
+        for (bad in listOf(
+            "الاعدادات", "والاشعارات", "قائمه", "علي", "هل انتهيت?", "نعم; لا", "حفظ, إلغاء", "حفظ  الآن",
+            "المتبقى حتى الشروق", "اليوم التالى", "الموقع الحالى", "التحديث اليومى", "الوضع الافتراضى",
+            "تحديث تلقائى", "التاريخ الهجرى", "التاريخ الميلادى", "النص العربى", "الملف الصوتى",
+            "التطبيق الذى", "الصلاة التى", "فى المسجد", "الباقى من الوقت", "الشهر الماضى",
+            "الجدول الشهرى", "التقرير الأسبوعى", "التقويم السنوى", "تنبيه فورى", "ضبط يدوى",
+            "التوقيت المحلى", "الزر الرئيسى", "الإعداد الأساسى", "خيار إضافى", "الحفظ النهائى",
+            "جاري التحميل…", "باقي ٥ دقائق", "باقي على الفجر", "خالي من الأخطاء", "ساري المفعول", "تالي"
+        )) {
             assertTrue(bad, proseErrors(bad).isNotEmpty())
         }
-        for (good in listOf("الإعدادات", "على الشاشة", "حفظ، إلغاء", "هل انتهيت؟", "الرابط https://example.org/?a=1;b=2", "فتح %1\$s")) {
+        for (good in listOf(
+            "الإعدادات", "على الشاشة", "حفظ، إلغاء", "هل انتهيت؟",
+            "الرابط https://example.org/?a=1;b=2", "فتح %1\$s",
+            "المتبقي حتى الشروق", "جارٍ التحميل…", "باقٍ ٥ دقائق", "خالٍ من الأخطاء",
+            "سارٍ حتى الغد", "تالٍ", "اليوم التالي", "البطاقة التالية",
+            "التاريخ الهجري والميلادي", "الذي والتي في التطبيق", "التحديث التلقائي والافتراضي"
+        )) {
             assertTrue(good, proseErrors(good).isEmpty())
         }
         assertTrue(placeholders("%2\$d %1\$s") == placeholders("%1\$s %2\$d"))
