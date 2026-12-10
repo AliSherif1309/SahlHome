@@ -1,9 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-    <path
-        android:pathData="M3,21V11C3,7 7,4 12,2C17,4 21,7 21,11V21H16V12C16,10 14.5,8.5 12,7C9.5,8.5 8,10 8,12V21Z"
-        android:fillColor="#FFFFFF" />
+    android:viewportWidth="78"
+    android:viewportHeight="78">
+    <group android:translateX="-15" android:translateY="-14">
+        <!-- Sahl Signature Seal Frame -->
+        <path
+            android:pathData="M37,19h34a18,18 0,0 1,18 18v34a18,18 0,0 1,-18 18h-34a18,18 0,0 1,-18 -18v-34a18,18 0,0 1,18 -18z"
+            android:strokeWidth="3.5"
+            android:strokeColor="#FFFFFF"
+            android:fillColor="#00000000" />
+        <path
+            android:pathData="M54,16.5a2.6,2.6 0,1 1,0 5.2a2.6,2.6 0,1 1,0 -5.2z"
+            android:fillColor="#FFFFFF" />
+        <!-- Sahl Arch Glyph -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M40.5,67.5V52.5C40.5,46.5 46.5,42 54,39C61.5,42 67.5,46.5 67.5,52.5V67.5H60V54C60,51 57.75,48.75 54,46.5C50.25,48.75 48,51 48,54V67.5Z" />
+    </group>
 </vector>
