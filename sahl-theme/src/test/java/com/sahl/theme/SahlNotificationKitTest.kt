@@ -27,4 +27,10 @@ class SahlNotificationKitTest {
         assertEquals("Text", content.fallbackText)
         assertEquals("Private", content.copy(fallbackText = "Private").fallbackText)
     }
+    @Test fun sahlAdhanAccentTokens() {
+        assertEquals(0xFF0B5D4B.toInt(), SahlNotificationStyle.EMERALD)
+        assertEquals(0xFF0B5D4B.toInt(), SahlNotificationKit.EMERALD)
+        assertEquals(0xFFF5C84C.toInt(), SahlNotificationStyle.GOLD)
+        assertEquals(0xFFF5C84C.toInt(), SahlNotificationKit.GOLD)
+    }
 }
