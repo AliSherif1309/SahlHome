@@ -49,6 +49,16 @@
     "labelAr": "المعرض",
     "order": 50
   },
+  "SahlMaps": {
+    "packageNames": [
+      "com.sahl.maps",
+      "com.aly.sahlmaps"
+    ],
+    "repo": "https://github.com/AliSherif1309/SahlMaps",
+    "labelEn": "Maps",
+    "labelAr": "الخرائط",
+    "order": 55
+  },
   "SahlAdhan": {
     "packageNames": [
       "com.sahl.adhan",
