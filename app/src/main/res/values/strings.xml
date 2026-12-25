@@ -170,4 +170,21 @@
     <string name="legacy_emblem_tools">Tools</string>
     <string name="legacy_emblem_star">Star</string>
     <string name="legacy_emblem_moon">Moon</string>
+    <string name="whisper_label">Daily Whisper</string>
+    <string name="whisper_near_prayer">%2$s in %1$d min</string>
+    <string name="whisper_friday">Peace and blessings upon our Prophet</string>
+    <string name="whisper_morning">Morning remembrance · Alhamdulillah</string>
+    <string name="whisper_evening">Evening remembrance · SubhanAllah</string>
+    <string name="whisper_dhikr_1">SubhanAllah wa bihamdihi</string>
+    <string name="whisper_dhikr_2">Astaghfirullah al-Azim</string>
+    <string name="whisper_dhikr_3">La hawla wa la quwwata illa billah</string>
+    <string name="whisper_prayer_fajr">Fajr</string>
+    <string name="whisper_prayer_sunrise">Sunrise</string>
+    <string name="whisper_prayer_dhuhr">Dhuhr</string>
+    <string name="whisper_prayer_asr">Asr</string>
+    <string name="whisper_prayer_maghrib">Maghrib</string>
+    <string name="whisper_prayer_isha">Isha</string>
+    <string name="whisper_prayer_jumuah">Jumu\'ah</string>
+    <string name="gentle_remembrance_title">Gentle Remembrance</string>
+    <string name="gentle_remembrance_sub">Show a calm daily whisper in the header</string>
 </resources>

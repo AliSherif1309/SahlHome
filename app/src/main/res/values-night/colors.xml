@@ -14,4 +14,8 @@
     <color name="legacy_selected">#D4A359</color>
     <color name="legacy_on_selected">#092A21</color>
     <color name="legacy_on_primary">#FFFFFF</color>
+    <color name="whisper_bg">#D90E2A22</color>
+    <color name="whisper_stroke">#4DE5BC54</color>
+    <color name="whisper_text">#F2EFE7</color>
+    <color name="whisper_accent">#E5BC54</color>
 </resources>
