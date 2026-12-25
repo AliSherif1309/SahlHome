@@ -9,9 +9,8 @@ android {
         applicationId = "com.sahl.home"
         minSdk = 26
         targetSdk = 35
-        val run = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
-        versionCode = run
-        versionName = "1.$run"
+        versionCode = 37
+        versionName = "1.37"
     }
     val ks = System.getenv("KEYSTORE_FILE")
     signingConfigs {
@@ -35,4 +34,5 @@ android {
 }
 dependencies {
     implementation(project(":sahl-theme"))
+    testImplementation("junit:junit:4.13.2")
 }

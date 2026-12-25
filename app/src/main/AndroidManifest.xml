@@ -3,6 +3,7 @@
     <!-- Sahl Union: shared with every Sahl app signed with the same key -->
     <permission android:name="com.sahl.permission.UNION" android:label="Sahl apps" android:protectionLevel="signature" />
     <uses-permission android:name="com.sahl.permission.UNION" />
+    <uses-permission android:name="com.sahl.permission.UNION_READ" />
 
     <uses-permission android:name="android.permission.SET_WALLPAPER" />
     <uses-permission android:name="android.permission.SET_WALLPAPER_HINTS" />
@@ -16,6 +17,7 @@
         <package android:name="com.sahl.contacts" />
         <package android:name="com.sahl.messages" />
         <package android:name="com.sahl.adhan" />
+        <package android:name="com.aly.sahlquran" />
         <package android:name="com.sahl.qibla" />
         <package android:name="com.aly.trueqibla" />
         <package android:name="com.sahl.files" />

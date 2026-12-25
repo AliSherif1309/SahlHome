@@ -62,6 +62,16 @@ class MainActivity : SahlActivity() {
     private var showAllAppsExpanded = false
     private lateinit var foldersCard: LinearLayout
     private lateinit var updateBar: TextView
+    private lateinit var whisperStrip: LinearLayout
+    private lateinit var whisperText: TextView
+    private var prayerStateReceiver: android.content.BroadcastReceiver? = null
+    private val whisperHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val whisperRefreshTask = object : Runnable {
+        override fun run() {
+            refreshWhisperStrip()
+            whisperHandler.postDelayed(this, 60_000L)
+        }
+    }
     private var currentSearchQuery = ""
     private val installedApps = ArrayList<AppItem>()
     private val iconStyleButtons = HashMap<Int, TextView>()
@@ -116,6 +126,33 @@ class MainActivity : SahlActivity() {
                 listOf(R.drawable.ic_tune to { showSettingsSheet() })
             )
         )
+
+        whisperText = text("", 12.5f, col(R.color.whisper_text), true).apply {
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            gravity = Gravity.CENTER_VERTICAL
+            textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+        }
+        whisperStrip = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            background = round(col(R.color.whisper_bg), 14f, col(R.color.whisper_stroke))
+            setPaddingRelative(px(12), px(8), px(12), px(8))
+            minimumHeight = px(36)
+            visibility = View.GONE
+            addView(View(this@MainActivity).apply {
+                background = oval(col(R.color.whisper_accent))
+            }, LinearLayout.LayoutParams(px(6), px(6)).apply { marginEnd = px(8) })
+            addView(whisperText, LinearLayout.LayoutParams(0, -2, 1f))
+            setOnClickListener { SahlPrayerStateClient.openTargetApp(this@MainActivity) }
+        }.press(14f)
+        root.addView(whisperStrip, LinearLayout.LayoutParams(-1, -2).apply {
+            marginStart = px(16)
+            marginEnd = px(16)
+            topMargin = px(2)
+            bottomMargin = px(6)
+        })
+        refreshWhisperStrip()
 
         val col = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -1293,6 +1330,26 @@ class MainActivity : SahlActivity() {
 
     private fun notificationPreviewSection(): View = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
+        val gentleWrap = LinearLayout(this@MainActivity).apply {
+            orientation = LinearLayout.VERTICAL
+            setPaddingRelative(px(8), px(6), px(8), px(10))
+        }
+        gentleWrap.addView(
+            sahlToggle(
+                getString(R.string.gentle_remembrance_title),
+                SahlPrayerStateClient.isLocallyEnabled(this@MainActivity)
+            ) { checked ->
+                SahlPrayerStateClient.setLocallyEnabled(this@MainActivity, checked)
+                refreshWhisperStrip()
+            },
+            LinearLayout.LayoutParams(-1, -2)
+        )
+        gentleWrap.addView(
+            text(getString(R.string.gentle_remembrance_sub), 12f, col(R.color.sub)).apply {
+                setPaddingRelative(px(4), px(4), px(4), 0)
+            }
+        )
+        addView(gentleWrap)
         addView(text(getString(R.string.notif_preview_section), 16f, col(R.color.emerald), true).apply {
             setPaddingRelative(px(16), px(8), px(16), px(8))
         })
@@ -1588,6 +1645,25 @@ class MainActivity : SahlActivity() {
         }
     }
 
+    private fun refreshWhisperStrip() {
+        if (!::whisperStrip.isInitialized) return
+        val localEnabled = SahlPrayerStateClient.isLocallyEnabled(this)
+        val nowMs = System.currentTimeMillis()
+        val dayOfYear = java.util.Calendar.getInstance().apply { timeInMillis = nowMs }.get(java.util.Calendar.DAY_OF_YEAR)
+        val snapshot = SahlPrayerStateClient.readState(this, nowMs)
+        val selection = SahlPrayerStateClient.selectWhisper(snapshot, nowMs, dayOfYear, localEnabled)
+        if (selection == null) {
+            whisperStrip.visibility = View.GONE
+            return
+        }
+        val formatted = SahlPrayerStateClient.formatWhisper(this, selection)
+        if (whisperText.text.toString() != formatted) {
+            whisperText.text = formatted
+        }
+        whisperStrip.contentDescription = "${getString(R.string.whisper_label)}: $formatted"
+        whisperStrip.visibility = View.VISIBLE
+    }
+
     override fun onResume() {
         super.onResume()
         val pending = pendingSoundAction
@@ -1595,9 +1671,20 @@ class MainActivity : SahlActivity() {
             pendingSoundAction = null
             pending()
         }
+        refreshWhisperStrip()
+        if (prayerStateReceiver == null) {
+            prayerStateReceiver = SahlPrayerStateClient.registerForegroundListener(this) {
+                runOnUiThread { refreshWhisperStrip() }
+            }
+        }
+        whisperHandler.removeCallbacks(whisperRefreshTask)
+        whisperHandler.postDelayed(whisperRefreshTask, 60_000L)
     }
 
     override fun onPause() {
+        whisperHandler.removeCallbacks(whisperRefreshTask)
+        SahlPrayerStateClient.unregisterForegroundListener(this, prayerStateReceiver)
+        prayerStateReceiver = null
         super.onPause()
         SahlSounds.stopPreview()
         refreshSoundUi()

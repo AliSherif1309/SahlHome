@@ -170,4 +170,21 @@
     <string name="legacy_emblem_tools">الأدوات</string>
     <string name="legacy_emblem_star">نجمة</string>
     <string name="legacy_emblem_moon">الهلال</string>
+    <string name="whisper_label">همسة اليوم</string>
+    <string name="whisper_near_prayer">بقي %1$d دقيقة على صلاة %2$s</string>
+    <string name="whisper_friday">اللهم صلِّ وسلّم على نبينا محمد</string>
+    <string name="whisper_morning">أصبحنا وأصبح الملك لله · أذكار الصباح</string>
+    <string name="whisper_evening">أمسينا وأمسى الملك لله · أذكار المساء</string>
+    <string name="whisper_dhikr_1">سبحان الله وبحمده</string>
+    <string name="whisper_dhikr_2">أستغفر الله العظيم</string>
+    <string name="whisper_dhikr_3">لا حول ولا قوة إلا بالله</string>
+    <string name="whisper_prayer_fajr">الفجر</string>
+    <string name="whisper_prayer_sunrise">الشروق</string>
+    <string name="whisper_prayer_dhuhr">الظهر</string>
+    <string name="whisper_prayer_asr">العصر</string>
+    <string name="whisper_prayer_maghrib">المغرب</string>
+    <string name="whisper_prayer_isha">العشاء</string>
+    <string name="whisper_prayer_jumuah">الجمعة</string>
+    <string name="gentle_remembrance_title">التذكير اللطيف</string>
+    <string name="gentle_remembrance_sub">إظهار همسة يومية هادئة في أعلى الشاشة</string>
 </resources>
